@@ -22,8 +22,8 @@ export const validateSkill = [
 ];
 
 export const validateMessage = [
-  body('name').trim().notEmpty().withMessage('Name is required'),
-  body('email').isEmail().withMessage('Valid email is required'),
-  body('message').trim().notEmpty().withMessage('Message is required'),
+  body('name').trim().notEmpty().withMessage('Name is required').isLength({ max: 120 }).withMessage('Name must be 120 characters or fewer'),
+  body('email').trim().isEmail().withMessage('Valid email is required').isLength({ max: 254 }).withMessage('Email must be 254 characters or fewer'),
+  body('message').trim().notEmpty().withMessage('Message is required').isLength({ max: 5000 }).withMessage('Message must be 5000 characters or fewer'),
   validateRequest
 ];

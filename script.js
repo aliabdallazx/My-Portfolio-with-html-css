@@ -11,7 +11,7 @@ const API_BASE = (() => {
     }
 
     const origin = window.location.origin;
-    if (!origin || origin === 'null') return fallback;
+    if (window.location.protocol === 'file:' || !origin || origin === 'null') return fallback;
 
     const localStaticPorts = [':3000', ':5500', ':5501', ':8000', ':8080'];
     if (localStaticPorts.some((port) => origin.includes(port))) {
@@ -70,6 +70,7 @@ const translations = {
         hero_text: 'I build modern, scalable digital experiences with thoughtful strategy, strong engineering, and AI-powered innovation. My work combines elegant design, reliable backend systems, and business-focused problem solving.',
         hero_projects: 'View Projects',
         hero_contact: 'Let’s Connect',
+        hero_cv: 'Download CV',
         about_title: 'Professional Summary',
         about_p1: 'Motivated and results-driven Full-Stack Software Developer with strong knowledge of modern web development, backend systems, databases, and Generative AI. I am passionate about building scalable, user-friendly applications while applying solid problem-solving and analytical thinking.',
         about_p2: 'Combining technical expertise with business management and leadership insight, I bring both creativity and strategic thinking to every digital product I build.',
@@ -191,6 +192,7 @@ const translations = {
         hero_text: 'أبني تجارب رقمية حديثة وقابلة للتوسع باستخدام استراتيجية مدروسة وهندسة قوية وابتكار مدعوم بالذكاء الاصطناعي. يعمل عملي على الجمع بين التصميم الأنيق والأنظمة الخلفية الموثوقة وحل المشكلات الموجه نحو الأعمال.',
         hero_projects: 'عرض المشاريع',
         hero_contact: 'لنرتبط',
+        hero_cv: 'تنزيل السيرة الذاتية',
         about_title: 'الملخص المهني',
         about_p1: 'مطور برمجيات full-stack متحمس وذو توجه عملي، لديه معرفة قوية بتطوير الويب الحديث وأنظمة backend وقواعد البيانات والذكاء الاصطناعي التوليدي. أنا شغوف ببناء تطبيقات قابلة للتوسع وسهلة الاستخدام مع تطبيق مهارات قوية في حل المشكلات والتحليل.',
         about_p2: 'من خلال الجمع بين الخبرة التقنية والفهم الإداري والقيادي، أحمل التفكير الإبداعي والاستراتيجي إلى كل منتج رقمي أتبناه.',
@@ -409,36 +411,50 @@ langButtons.forEach(button => {
 });
 
 if (menuToggle && navMenu) {
-    const syncMenuState = () => {
-        const isOpen = navMenu.classList.contains('active');
+    const setMenuOpen = (isOpen) => {
+        navMenu.classList.toggle('active', isOpen);
         menuToggle.setAttribute('aria-expanded', String(isOpen));
-        menuToggle.setAttribute('aria-label', isOpen ? 'Close navigation' : 'Toggle navigation');
+        menuToggle.setAttribute('aria-label', isOpen ? 'Close navigation' : 'Open navigation');
+        const icon = menuToggle.querySelector('i');
+        if (icon) icon.className = isOpen ? 'fas fa-xmark' : 'fas fa-bars';
     };
 
     menuToggle.addEventListener('click', () => {
-        navMenu.classList.toggle('active');
-        syncMenuState();
+        setMenuOpen(!navMenu.classList.contains('active'));
     });
 
-    syncMenuState();
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && navMenu.classList.contains('active')) {
+            setMenuOpen(false);
+            menuToggle.focus();
+        }
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!navMenu.contains(event.target) && !menuToggle.contains(event.target)) {
+            setMenuOpen(false);
+        }
+    });
 }
 
 navLinks.forEach(link => {
     link.addEventListener('click', () => {
         navMenu?.classList.remove('active');
-        if (menuToggle) {
-            menuToggle.setAttribute('aria-expanded', 'false');
-            menuToggle.setAttribute('aria-label', 'Toggle navigation');
-        }
+        menuToggle?.setAttribute('aria-expanded', 'false');
+        menuToggle?.setAttribute('aria-label', 'Open navigation');
+        const icon = menuToggle?.querySelector('i');
+        if (icon) icon.className = 'fas fa-bars';
     });
 });
 
 window.addEventListener('resize', () => {
-    if (window.innerWidth > 760 && navMenu) {
+    if (window.innerWidth > 1160 && navMenu) {
         navMenu.classList.remove('active');
         if (menuToggle) {
             menuToggle.setAttribute('aria-expanded', 'false');
-            menuToggle.setAttribute('aria-label', 'Toggle navigation');
+            menuToggle.setAttribute('aria-label', 'Open navigation');
+            const icon = menuToggle.querySelector('i');
+            if (icon) icon.className = 'fas fa-bars';
         }
     }
 });
@@ -527,16 +543,17 @@ function animateCounters() {
 const sections = document.querySelectorAll('main section[id]');
 const updateActiveLink = () => {
     const scrollPos = window.scrollY + 120;
-    sections.forEach(section => {
+    const activeSection = [...sections].find(section => {
         const top = section.offsetTop;
-        const bottom = top + section.offsetHeight;
-        const id = section.getAttribute('id');
-        const link = document.querySelector(`.nav-link[href="#${id}"]`);
-        if (scrollPos >= top && scrollPos < bottom) {
-            navLinks.forEach(item => item.classList.remove('active'));
-            if (link) link.classList.add('active');
-        }
+        return scrollPos >= top && scrollPos < top + section.offsetHeight;
     });
+
+    navLinks.forEach(item => item.classList.remove('active'));
+    if (activeSection) {
+        document.querySelector(`.nav-link[href="#${activeSection.id}"]`)?.classList.add('active');
+    } else if (sections.length && scrollPos < sections[0].offsetTop) {
+        document.querySelector('.nav-link[href="#home"]')?.classList.add('active');
+    }
 };
 window.addEventListener('scroll', updateActiveLink);
 updateActiveLink();
@@ -569,6 +586,9 @@ if (contactForm) {
         }
 
         try {
+            const submitButton = contactForm.querySelector('button[type="submit"]');
+            if (submitButton) submitButton.disabled = true;
+
             const response = await fetch(`${API_BASE}/messages`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -595,8 +615,13 @@ if (contactForm) {
             notifyDashboardSync();
             trackVisitor('contact');
         } catch (error) {
-            formMessage.textContent = error.message || 'Submission failed. Please try again.';
+            formMessage.textContent = error instanceof TypeError
+                ? 'The message service is unreachable. Please try again later or email aliaabdalla09zx@gmail.com directly.'
+                : error.message || 'Submission failed. Please try again.';
             formMessage.style.color = '#fb7185';
+        } finally {
+            const submitButton = contactForm.querySelector('button[type="submit"]');
+            if (submitButton) submitButton.disabled = false;
         }
     });
 }

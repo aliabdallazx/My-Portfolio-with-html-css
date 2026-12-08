@@ -29,7 +29,7 @@
                 <span class="brand-letter brand-l3">L</span>
                 <span class="brand-letter brand-a4">A</span>
             </a>
-            <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">
+            <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-controls="navMenu" aria-expanded="false">
                 <i class="fas fa-bars"></i>
             </button>
             <div class="nav-actions">
@@ -67,6 +67,7 @@
                     <div class="hero-actions">
                         <a href="#projects" class="btn btn-primary" data-i18n="hero_projects">View Projects</a>
                         <a href="#contact" class="btn btn-secondary" data-i18n="hero_contact">Let’s Connect</a>
+                        <a href="my-personal-cv/Ali_Abdalla_Software_Developer_Internship_CV%20(2).docx" class="btn btn-secondary" download="Ali_Abdalla_Ismail_CV.docx" data-i18n="hero_cv">Download CV</a>
                     </div>
                     <div class="hero-stats">
                         <div>
@@ -107,7 +108,7 @@
                 <div class="about-card reveal">
                     <h3 data-i18n="contact_details_title">Contact Details</h3>
                     <ul class="contact-list">
-                        <li><i class="fas fa-envelope"></i><span>aliabdalla09zx@gmail.com</span></li>
+                        <li><i class="fas fa-envelope"></i><span>aliaabdalla09zx@gmail.com</span></li>
                         <li><i class="fas fa-phone"></i><span>0737615279</span></li>
                         <li><i class="fas fa-map-marker-alt"></i><span data-i18n="contact_location">Rwanda · Remote Opportunities</span></li>
                     </ul>
@@ -391,7 +392,7 @@
                     <h2 data-i18n="contact_h2">Open to opportunities in software development, AI integration, and digital product innovation.</h2>
                     <p data-i18n="contact_p">I am seeking opportunities as a Full-Stack Developer where I can contribute technical strength, business understanding, and AI expertise while continuing to grow as an engineer.</p>
                     <div class="hero-actions">
-                        <a href="mailto:aliabdalla09zx@gmail.com" class="btn btn-primary" data-i18n="contact_email_btn">Email Me</a>
+                        <a href="mailto:aliaabdalla09zx@gmail.com" class="btn btn-primary" data-i18n="contact_email_btn">Email Me</a>
                         <a href="tel:+250737615279" class="btn btn-secondary" data-i18n="contact_call_btn">Call Now</a>
                     </div>
                 </div>
@@ -410,7 +411,7 @@
                         <textarea name="message" rows="5" required></textarea>
                     </label>
                     <button type="submit" class="btn btn-primary" data-i18n="contact_submit">Submit</button>
-                    <p class="form-message" id="formMessage"></p>
+                    <p class="form-message" id="formMessage" aria-live="polite"></p>
                 </form>
             </div>
         </section>

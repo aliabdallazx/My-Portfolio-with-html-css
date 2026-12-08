@@ -1,5 +1,9 @@
 const API_BASE = (() => {
   const origin = window.location.origin;
+  if (window.location.protocol === 'file:' || !origin || origin === 'null') {
+    return 'http://localhost:5000/api';
+  }
+
   if (origin && origin !== 'null') {
     const localStaticPorts = [':3000', ':5500', ':5501', ':8000', ':8080'];
     if (origin.includes('localhost') || origin.includes('127.0.0.1') || origin.includes('0.0.0.0')) {
