@@ -14,7 +14,7 @@ export const connectDB = async () => {
   for (const uri of candidateUris) {
     try {
       await mongoose.connect(uri);
-      console.log(`MongoDB connected using: ${uri}`);
+      console.log('MongoDB connected');
       return;
     } catch (error) {
       lastError = error;

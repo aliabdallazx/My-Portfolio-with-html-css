@@ -15,17 +15,22 @@ export const createMessage = async (req, res, next) => {
     emitToAll('message:new', { message });
     emitToAll('notification:new', { notification: { type: 'message_received', title: 'New message received', message: `A new message was received from ${message.name}.` } });
 
+    let emailSent = false;
     try {
       await sendContactEmail(message);
+      emailSent = true;
     } catch (error) {
       console.error('Contact email delivery failed:', error);
-      return res.status(error.statusCode || 502).json({
-        success: false,
-        message: 'Your message was saved, but could not be delivered to email. Please try again later or email aliaabdalla09zx@gmail.com directly.'
-      });
     }
 
-    res.status(201).json({ success: true, data: message });
+    res.status(201).json({
+      success: true,
+      data: message,
+      emailSent,
+      message: emailSent
+        ? 'Your message was received and email notification was sent.'
+        : 'Your message was saved to the dashboard. Email notifications are not configured.'
+    });
   } catch (error) {
     next(error);
   }

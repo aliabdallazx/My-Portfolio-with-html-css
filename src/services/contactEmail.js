@@ -8,7 +8,7 @@ const escapeHtml = (value) => String(value)
   .replace(/'/g, '&#39;');
 
 export const sendContactEmail = async ({ name, email, message }) => {
-  const account = process.env.GMAIL_USER;
+  const account = process.env.GMAIL_USER || process.env.CONTACT_EMAIL_TO || 'aliabdalla09zx@gmail.com';
   const password = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, '');
 
   if (!account || !password) {
@@ -31,7 +31,7 @@ export const sendContactEmail = async ({ name, email, message }) => {
 
   await transporter.sendMail({
     from: `Portfolio Contact <${account}>`,
-    to: process.env.CONTACT_EMAIL_TO || 'aliaabdalla09zx@gmail.com',
+    to: process.env.CONTACT_EMAIL_TO || 'aliabdalla09zx@gmail.com',
     replyTo: email,
     subject: 'New portfolio contact form message',
     text: `Name: ${name}\nEmail: ${email}\n\n${message}`,

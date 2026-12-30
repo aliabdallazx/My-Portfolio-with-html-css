@@ -10,71 +10,89 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <style>
     :root {
-      --bg: #07131f;
-      --panel: #0f1f2f;
-      --panel-2: #132639;
-      --text: #ebf4ff;
-      --muted: #8da3bc;
-      --accent: #14b8a6;
-      --accent-2: #38bdf8;
-      --border: rgba(255,255,255,0.08);
-      --shadow: 0 20px 45px rgba(0,0,0,0.28);
-      --danger: #fb7185;
+      --bg: #f1f4f0;
+      --panel: #ffffff;
+      --panel-2: #f7f9f6;
+      --text: #25332d;
+      --muted: #68766f;
+      --accent: #267361;
+      --accent-2: #b87955;
+      --border: rgba(37,51,45,0.11);
+      --shadow: 0 16px 38px rgba(31,47,39,0.09);
+      --danger: #b64052;
     }
     * { box-sizing: border-box; }
-    body { margin:0; font-family:'Inter',sans-serif; background:linear-gradient(135deg,#07131f,#0b1828 60%,#11233a); color:var(--text); min-height:100vh; }
+    body { margin:0; font-family:'Inter',sans-serif; background:radial-gradient(ellipse at 12% 0%,#ffffff 0%,transparent 38%),var(--bg); color:var(--text); min-height:100vh; }
     a { color:inherit; text-decoration:none; }
     .hidden { display:none !important; }
-    .app { display:grid; grid-template-columns:280px 1fr; min-height:100vh; }
-    .sidebar { background:rgba(6,14,24,0.95); border-right:1px solid var(--border); padding:24px 18px; display:flex; flex-direction:column; gap:24px; }
+    .app { display:grid; grid-template-columns:270px minmax(0,1fr); min-height:100vh; }
+    .sidebar { background:#203a32; border-right:1px solid rgba(255,255,255,0.08); padding:24px 18px; display:flex; flex-direction:column; gap:24px; }
     .brand { display:flex; align-items:center; gap:12px; }
-    .brand-icon { width:48px; height:48px; border-radius:14px; display:grid; place-items:center; background:linear-gradient(135deg,var(--accent),var(--accent-2)); font-size:20px; color:white; }
+    .brand-icon { width:48px; height:48px; border-radius:15px; display:grid; place-items:center; background:rgba(255,255,255,0.1); font-size:20px; color:#e9c1a5; }
     .brand h1 { font-size:1rem; margin:0; }
     .brand p { margin:2px 0 0; color:var(--muted); font-size:0.82rem; }
     .nav { display:grid; gap:8px; }
     .nav a { display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:14px; color:var(--muted); transition:.25s ease; }
-    .nav a.active, .nav a:hover { background:rgba(20,184,166,0.14); color:white; }
-    .main { padding:24px; display:grid; gap:20px; }
-    .topbar { display:flex; justify-content:space-between; align-items:center; padding:18px 22px; background:rgba(15,31,47,0.8); border:1px solid var(--border); border-radius:20px; }
+    .nav a.active, .nav a:hover { background:rgba(255,255,255,0.1); color:white; }
+    .main { min-width:0; grid-template-columns:minmax(0,1fr); padding:26px; display:grid; align-content:start; gap:20px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:18px; padding:20px 22px; background:var(--panel); border:1px solid var(--border); border-radius:18px; }
     .topbar h2 { margin:0; font-size:1.2rem; }
     .topbar p { margin:3px 0 0; color:var(--muted); font-size:0.9rem; }
-    .btn { border:none; padding:10px 14px; border-radius:999px; cursor:pointer; color:white; font-weight:600; }
-    .btn-primary { background:linear-gradient(135deg,var(--accent),var(--accent-2)); }
-    .btn-secondary { background:rgba(255,255,255,0.09); }
+    .btn { border:1px solid transparent; padding:10px 14px; border-radius:999px; cursor:pointer; color:white; font-weight:600; transition:transform .18s ease,background .18s ease,border-color .18s ease; }
+    .btn:hover { transform:translateY(-1px); }
+    .btn-primary { background:var(--accent); }
+    .btn-primary:hover { background:#1d5f50; }
+    .btn-secondary { color:var(--text); background:var(--panel-2); border-color:var(--border); }
     .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
     .stat-card .value { font-size:1.4rem; font-weight:700; transition:transform .2s ease; }
     .stat-card:hover .value { transform:scale(1.04); }
-    .status-pill { display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; background:rgba(20,184,166,0.14); color:var(--accent); font-size:0.84rem; }
-    .status-pill.online { background:rgba(20,184,166,0.18); }
+    .status-pill { display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; background:#eef4ef; color:var(--accent); font-size:0.84rem; white-space:nowrap; }
+    .status-pill.online { background:#e8f3ec; }
+    .status-pill.offline { background:#fbefed; color:var(--danger); }
     .status-pill::before { content:''; width:8px; height:8px; border-radius:50%; background:currentColor; }
     .forms-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
     .field-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
     .field { display:grid; gap:8px; margin-bottom:12px; }
     .field label { font-size:0.9rem; color:var(--muted); }
-    .field input, .field select, .field textarea { width:100%; border:1px solid var(--border); background:rgba(255,255,255,0.04); color:white; padding:11px 12px; border-radius:12px; }
+    .field input, .field select, .field textarea { width:100%; border:1px solid var(--border); background:#fff; color:var(--text); padding:11px 12px; border-radius:10px; font:inherit; }
     .field textarea { min-height:90px; resize:vertical; }
-    .mini-btn { border:none; padding:8px 10px; border-radius:999px; background:rgba(255,255,255,0.08); color:white; cursor:pointer; }
+    .mini-btn { border:1px solid var(--border); padding:8px 10px; border-radius:999px; background:var(--panel-2); color:var(--text); cursor:pointer; }
     .mini-btn.danger { background:rgba(251,113,133,0.16); color:var(--danger); }
     .message-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
     .message-actions { display:flex; gap:8px; margin-top:8px; }
     .pill.secondary { background:rgba(255,255,255,0.06); color:var(--muted); }
     .pill.accent { background:rgba(20,184,166,0.16); color:var(--accent); }
     .analytics-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:12px; }
+    .traffic-chart { min-width:0; max-width:100%; margin:18px 0; padding:16px; border:1px solid var(--border); border-radius:14px; background:var(--panel-2); }
+    .traffic-chart-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:8px; }
+    .traffic-chart-head h4 { margin:0; font-size:.95rem; }
+    .traffic-chart-head p { margin:4px 0 0; color:var(--muted); font-size:.8rem; }
+    .traffic-legend { display:flex; flex-wrap:wrap; gap:12px; color:var(--muted); font-size:.78rem; }
+    .traffic-legend span { display:flex; align-items:center; gap:6px; }
+    .traffic-legend i { width:8px; height:8px; border-radius:50%; background:var(--accent); }
+    .traffic-legend .page-view-key { background:var(--accent-2); }
+    .traffic-chart svg { display:block; width:100%; height:auto; overflow:visible; }
+    .traffic-chart-scroll { min-width:0; max-width:100%; overflow-x:auto; }
+    .traffic-chart .chart-grid { stroke:var(--border); stroke-dasharray:3 5; }
+    .traffic-chart .chart-axis-label, .traffic-chart .chart-day-label { fill:var(--muted); font:11px 'Inter',sans-serif; }
+    .traffic-chart .visitor-bar { fill:var(--accent); }
+    .traffic-chart .page-view-bar { fill:var(--accent-2); }
+    .traffic-empty { padding:28px 12px; color:var(--muted); text-align:center; font-size:.88rem; }
     .compact { padding:12px; }
     .insight-list { display:grid; gap:8px; margin-top:10px; }
     .insight-item { padding:10px; border-radius:12px; background:rgba(255,255,255,0.03); }
     .insight-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
     .bar { height:6px; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden; }
     .bar span { display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--accent-2)); border-radius:inherit; }
-    .search-input { width:100%; border:1px solid var(--border); background:rgba(255,255,255,0.04); color:white; padding:10px 12px; border-radius:999px; margin-bottom:10px; }
-    .toast { position:fixed; right:20px; bottom:20px; padding:12px 14px; border-radius:14px; background:rgba(7,19,31,0.95); border:1px solid var(--border); box-shadow:var(--shadow); max-width:320px; z-index:1000; opacity:0; transform:translateY(10px); transition:all .25s ease; }
+    .search-input { width:100%; border:1px solid var(--border); background:#fff; color:var(--text); padding:10px 12px; border-radius:10px; margin-bottom:10px; }
+    .toast { position:fixed; right:20px; bottom:20px; padding:12px 14px; border-radius:12px; background:#fff; border:1px solid var(--border); box-shadow:var(--shadow); max-width:320px; z-index:1000; opacity:0; transform:translateY(10px); transition:all .25s ease; }
     .toast.show { opacity:1; transform:translateY(0); }
     .section-nav { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
-    .section-nav button { border:none; padding:8px 12px; border-radius:999px; background:rgba(255,255,255,0.06); color:var(--text); cursor:pointer; }
-    .section-nav button.active { background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:white; }
+    .section-nav button { border:1px solid var(--border); padding:9px 14px; border-radius:999px; background:var(--panel); color:var(--muted); cursor:pointer; font:inherit; }
+    .section-nav button.active { background:var(--accent); border-color:var(--accent); color:white; }
     .panel-section { display:none; }
     .panel-section.active { display:block; }
-    .card { background:rgba(15,31,47,0.92); border:1px solid var(--border); border-radius:20px; box-shadow:var(--shadow); }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:18px; box-shadow:var(--shadow); }
     .stat-card { padding:18px; display:grid; gap:8px; }
     .stat-card .label { color:var(--muted); font-size:0.9rem; }
     .stat-card .value { font-size:1.4rem; font-weight:700; }
@@ -82,23 +100,29 @@
     .panel { padding:18px; }
     .panel h3 { margin:0 0 12px; font-size:1.02rem; }
     .list { display:grid; gap:10px; }
-    .item { padding:12px; border-radius:14px; background:rgba(255,255,255,0.03); border:1px solid var(--border); }
+    .item { padding:14px; border-radius:12px; background:var(--panel-2); border:1px solid var(--border); }
     .item strong { display:block; margin-bottom:4px; }
     .item span, .item p { color:var(--muted); font-size:0.86rem; margin:2px 0 0; }
     .meta { margin-top:8px; display:flex; gap:8px; }
     .pill { display:inline-block; padding:6px 10px; border-radius:999px; font-size:0.78rem; background:rgba(20,184,166,0.12); color:var(--accent); }
     .login-shell { min-height:100vh; display:grid; place-items:center; padding:24px; }
-    .login-card { width:min(460px,100%); padding:28px; border-radius:24px; background:rgba(15,31,47,0.96); border:1px solid var(--border); box-shadow:var(--shadow); }
+    .login-card { width:min(460px,100%); padding:34px; border-radius:20px; background:var(--panel); border:1px solid var(--border); box-shadow:var(--shadow); }
     .login-card h2 { margin:0 0 8px; font-size:1.3rem; }
     .login-card p { color:var(--muted); margin:0 0 20px; }
     .field { display:grid; gap:8px; margin-bottom:14px; }
     .field label { font-size:0.92rem; color:var(--muted); }
-    .field input { width:100%; border:1px solid var(--border); background:rgba(255,255,255,0.04); color:white; padding:12px 14px; border-radius:12px; }
-    .status { min-height:22px; margin-top:8px; font-size:0.9rem; color:var(--accent);} 
+    .field input { width:100%; border:1px solid var(--border); background:#fff; color:var(--text); padding:12px 14px; border-radius:10px; }
+    .status { min-height:22px; margin-top:8px; font-size:0.9rem; color:var(--accent);}
+    .form-actions { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .field input:focus, .field select:focus, .field textarea:focus, .search-input:focus { outline:3px solid rgba(38,115,97,0.16); border-color:var(--accent); }
+    button:focus-visible, a:focus-visible { outline:3px solid #bc805c; outline-offset:3px; }
     .section-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
     .section-grid .panel { min-height:240px; }
-    @media (max-width: 950px) { .app { grid-template-columns:1fr; } .sidebar { border-right:0; border-bottom:1px solid var(--border); } .stats { grid-template-columns:1fr 1fr; } .content-grid, .section-grid { grid-template-columns:1fr; } }
-    @media (max-width: 560px) { .stats { grid-template-columns:1fr; } .topbar { flex-direction:column; align-items:flex-start; gap:12px; } }
+    .job-search-links { display:grid; gap:10px; margin-top:16px; }
+    .job-search-links a { color:var(--accent); font-weight:600; text-decoration:underline; overflow-wrap:anywhere; }
+    .job-search-links p { color:var(--muted); font-size:.84rem; margin:5px 0 0; }
+    @media (max-width: 950px) { .app { grid-template-columns:minmax(0,1fr); } .sidebar { border-right:0; border-bottom:1px solid var(--border); padding:16px 20px; gap:15px; } .nav { display:flex; overflow-x:auto; } .nav a { flex:0 0 auto; } .stats { grid-template-columns:1fr 1fr; } .content-grid, .section-grid { grid-template-columns:minmax(0,1fr); } }
+    @media (max-width: 560px) { .main { padding:14px; gap:14px; } .stats, .forms-grid, .field-row { grid-template-columns:1fr; } .topbar { flex-direction:column; align-items:flex-start; gap:12px; } .topbar .actions { width:100%; } .topbar .actions .btn { flex:1; } .login-card { padding:24px; } .analytics-grid { grid-template-columns:1fr 1fr; } .traffic-chart svg { width:520px; max-width:none; } }
   </style>
 </head>
 <body>
@@ -131,11 +155,12 @@
         </div>
       </div>
       <nav class="nav">
-        <a class="active" href="#"><i class="fa-solid fa-gauge"></i> Dashboard</a>
-        <a href="#"><i class="fa-solid fa-diagram-project"></i> Projects</a>
-        <a href="#"><i class="fa-solid fa-screwdriver-wrench"></i> Skills</a>
-        <a href="#"><i class="fa-solid fa-envelope"></i> Messages</a>
-        <a href="#"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+        <a class="active" href="#overview" data-panel="overview"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+        <a href="#content" data-panel="content"><i class="fa-solid fa-diagram-project"></i> Projects</a>
+        <a href="#content" data-panel="content"><i class="fa-solid fa-screwdriver-wrench"></i> Skills</a>
+        <a href="#messages" data-panel="messages"><i class="fa-solid fa-envelope"></i> Messages</a>
+        <a href="#analytics" data-panel="analytics"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+        <a href="#jobSearch" data-panel="jobSearch"><i class="fa-solid fa-briefcase"></i> Job search</a>
       </nav>
     </aside>
 
@@ -177,6 +202,7 @@
         <button type="button" data-panel="content">Content</button>
         <button type="button" data-panel="messages">Messages</button>
         <button type="button" data-panel="analytics">Analytics</button>
+        <button type="button" data-panel="jobSearch">Job search</button>
       </div>
 
       <section class="panel-section active" id="overview">
@@ -200,25 +226,43 @@
           <form id="projectForm">
             <div class="field">
               <label>Title</label>
-              <input name="title" required />
+              <input name="title" maxlength="120" required />
             </div>
             <div class="field">
               <label>Description</label>
-              <textarea name="description" required></textarea>
-            </div>
-            <div class="field">
-              <label>Technologies (comma separated)</label>
-              <input name="technologies" placeholder="React, Node.js, MongoDB" />
+              <textarea name="description" maxlength="1500" required></textarea>
             </div>
             <div class="field-row">
               <div class="field">
-                <label>GitHub Link</label>
-                <input name="githubLink" placeholder="https://github.com/..." />
+                <label for="projectProblem">Problem addressed (optional)</label>
+                <textarea id="projectProblem" name="problem" maxlength="1000" rows="2"></textarea>
               </div>
               <div class="field">
-                <label>Live Demo</label>
-                <input name="liveDemoLink" placeholder="https://example.com" />
+                <label for="projectRole">Your role (optional)</label>
+                <textarea id="projectRole" name="role" maxlength="1000" rows="2"></textarea>
               </div>
+            </div>
+            <div class="field">
+              <label for="projectFeatures">Key features (comma separated, optional)</label>
+              <input id="projectFeatures" name="features" maxlength="1000" />
+            </div>
+            <div class="field">
+              <label>Technologies (comma separated)</label>
+              <input name="technologies" maxlength="500" placeholder="React, Node.js, MongoDB" />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="projectGithub">GitHub Link</label>
+                <input id="projectGithub" name="githubLink" type="url" placeholder="https://github.com/..." />
+              </div>
+              <div class="field">
+                <label for="projectDemo">Live Demo</label>
+                <input id="projectDemo" name="liveDemoLink" type="url" placeholder="https://example.com" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="projectImage">Preview image URL (optional)</label>
+              <input id="projectImage" name="image" type="url" placeholder="https://..." />
             </div>
             <div class="field">
               <label>Status</label>
@@ -227,7 +271,10 @@
                 <option value="inactive">Inactive</option>
               </select>
             </div>
-            <button class="btn btn-primary" type="submit">Save Project</button>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Save Project</button>
+              <button class="btn btn-secondary hidden" id="cancelProjectEdit" type="button">Cancel edit</button>
+            </div>
           </form>
         </div>
         <div class="card panel">
@@ -244,19 +291,24 @@
                   <option value="frontend">Frontend</option>
                   <option value="backend">Backend</option>
                   <option value="AI">AI</option>
+                  <option value="business">Business & leadership</option>
                   <option value="tools">Tools</option>
                 </select>
               </div>
               <div class="field">
-                <label>Level</label>
-                <select name="level">
+                <label for="skillLevel">Level (optional)</label>
+                <select id="skillLevel" name="level">
+                  <option value="">Not specified</option>
                   <option value="beginner">Beginner</option>
                   <option value="intermediate">Intermediate</option>
                   <option value="advanced">Advanced</option>
                 </select>
               </div>
             </div>
-            <button class="btn btn-primary" type="submit">Save Skill</button>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Save Skill</button>
+              <button class="btn btn-secondary hidden" id="cancelSkillEdit" type="button">Cancel edit</button>
+            </div>
           </form>
         </div>
       </section>
@@ -299,10 +351,76 @@
           </div>
         </section>
       </section>
+
+      <section class="panel-section" id="jobSearch">
+        <section class="section-grid">
+          <div class="card panel">
+            <h3>Private job search</h3>
+            <p>Search the official Rwanda and remote job boards. Listings open on those sites; no application is submitted from this dashboard.</p>
+            <form id="jobSearchForm">
+              <div class="field">
+                <label for="jobSearchRoles">Job titles or keywords</label>
+                <input id="jobSearchRoles" name="roles" maxlength="120" placeholder="e.g. Full-Stack Developer" required />
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="jobSearchLocation">Location</label>
+                  <input id="jobSearchLocation" name="location" maxlength="80" placeholder="e.g. Rwanda" required />
+                </div>
+                <div class="field">
+                  <label for="jobSearchType">Employment type</label>
+                  <select id="jobSearchType" name="employmentType" required>
+                    <option value="">Choose a type</option>
+                    <option value="Part-time">Part-time</option>
+                    <option value="Full-time">Full-time</option>
+                    <option value="Contract">Contract</option>
+                    <option value="Internship">Internship</option>
+                    <option value="Any">Any type</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Prepare live searches</button>
+              </div>
+            </form>
+            <div id="jobSearchLinks" class="job-search-links" aria-live="polite"></div>
+            <p class="status" id="jobSearchStatus" role="status" aria-live="polite"></p>
+          </div>
+          <div class="card panel">
+            <h3>Application draft</h3>
+            <p>Provide the exact role and job requirements to prepare an editable draft from your portfolio facts.</p>
+            <form id="applicationDraftForm">
+              <div class="field-row">
+                <div class="field">
+                  <label for="applicationRole">Job title</label>
+                  <input id="applicationRole" name="role" maxlength="120" required />
+                </div>
+                <div class="field">
+                  <label for="applicationCompany">Company</label>
+                  <input id="applicationCompany" name="company" maxlength="120" required />
+                </div>
+              </div>
+              <div class="field">
+                <label for="applicationRequirements">Requirements or job description</label>
+                <textarea id="applicationRequirements" name="requirements" maxlength="2000" required></textarea>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Prepare draft</button>
+                <button class="btn btn-secondary" id="copyApplicationDraft" type="button" disabled>Copy draft</button>
+              </div>
+            </form>
+            <div class="field" style="margin-top:14px;">
+              <label for="applicationDraft">Editable cover-letter draft</label>
+              <textarea id="applicationDraft" rows="12" maxlength="5000" aria-describedby="applicationDraftStatus"></textarea>
+            </div>
+            <p class="status" id="applicationDraftStatus" role="status" aria-live="polite">Review and edit every draft. Submission must be completed by you on the employer's official site.</p>
+          </div>
+        </section>
+      </section>
     </main>
   </div>
 
-  <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

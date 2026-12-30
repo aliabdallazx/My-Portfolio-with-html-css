@@ -12,12 +12,14 @@ export const validateProject = [
   body('title').trim().notEmpty().withMessage('Title is required'),
   body('description').trim().notEmpty().withMessage('Description is required'),
   body('technologies').isArray().withMessage('Technologies must be an array'),
+  body('features').optional().isArray().withMessage('Features must be an array'),
   validateRequest
 ];
 
 export const validateSkill = [
   body('name').trim().notEmpty().withMessage('Name is required'),
-  body('category').isIn(['frontend', 'backend', 'AI', 'tools']).withMessage('Invalid category'),
+  body('category').isIn(['frontend', 'backend', 'AI', 'business', 'tools']).withMessage('Invalid category'),
+  body('level').optional({ checkFalsy: true }).isIn(['beginner', 'intermediate', 'advanced']).withMessage('Invalid level'),
   validateRequest
 ];
 

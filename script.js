@@ -13,7 +13,7 @@ const API_BASE = (() => {
     const origin = window.location.origin;
     if (window.location.protocol === 'file:' || !origin || origin === 'null') return fallback;
 
-    const localStaticPorts = [':3000', ':5500', ':5501', ':8000', ':8080'];
+    const localStaticPorts = [':3000', ':4173', ':5500', ':5501', ':8000', ':8080'];
     if (localStaticPorts.some((port) => origin.includes(port))) {
         return fallback;
     }
@@ -42,16 +42,22 @@ const visitorId = () => {
     return id;
 };
 
-const trackVisitor = async (page = 'contact') => {
+const trackVisitor = async (page = 'contact', projectId) => {
     const id = visitorId();
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 10000);
     try {
-        await fetch(`${API_BASE}/analytics/track`, {
+        const response = await fetch(`${API_BASE}/analytics/track`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-Visitor-Id': id },
-            body: JSON.stringify({ page, visitorId: id })
+            body: JSON.stringify({ page, visitorId: id, ...(projectId ? { projectId } : {}) }),
+            signal: controller.signal
         });
+        if (!response.ok) throw new Error(`Analytics request failed (${response.status})`);
     } catch (error) {
         console.warn('Visitor tracking failed', error);
+    } finally {
+        window.clearTimeout(timeout);
     }
 };
 
@@ -558,14 +564,14 @@ const updateActiveLink = () => {
 window.addEventListener('scroll', updateActiveLink);
 updateActiveLink();
 
-const notifyDashboardSync = () => {
+const notifyDashboardSync = (type = 'message:new') => {
     try {
         if ('BroadcastChannel' in window) {
             const channel = new BroadcastChannel(portfolioSyncChannel);
-            channel.postMessage({ type: 'message:new', source: 'portfolio' });
+            channel.postMessage({ type, source: 'portfolio' });
             channel.close();
         }
-        localStorage.setItem('portfolio_dashboard_sync', JSON.stringify({ type: 'message:new', timestamp: Date.now() }));
+        localStorage.setItem('portfolio_dashboard_sync', JSON.stringify({ type, timestamp: Date.now() }));
     } catch (error) {
         console.warn('Dashboard sync notification failed', error);
     }
@@ -609,14 +615,16 @@ if (contactForm) {
                 throw new Error(result.message || response.statusText || 'Unable to send message right now.');
             }
 
-            formMessage.textContent = `Thank you, ${name}. Your message has been sent successfully.`;
+            formMessage.textContent = result.emailSent
+                ? `Thank you, ${name}. Your message was received and email notification was sent.`
+                : `Thank you, ${name}. Your message is saved in the dashboard; email notifications are not configured.`;
             formMessage.style.color = '#14b8a6';
             contactForm.reset();
             notifyDashboardSync();
             trackVisitor('contact');
         } catch (error) {
             formMessage.textContent = error instanceof TypeError
-                ? 'The message service is unreachable. Please try again later or email aliaabdalla09zx@gmail.com directly.'
+                ? 'The message service is unreachable. Please try again later or email aliabdalla09zx@gmail.com directly.'
                 : error.message || 'Submission failed. Please try again.';
             formMessage.style.color = '#fb7185';
         } finally {
@@ -625,3 +633,844 @@ if (contactForm) {
         }
     });
 }
+
+const readerShell = document.getElementById('bookContent');
+const coverPage = document.getElementById('cover');
+const readingProgress = document.getElementById('readingProgress');
+const readingTrack = document.querySelector('.reading-track');
+const pageProgress = document.getElementById('pageProgress');
+const pageIndicator = document.getElementById('pageIndicator');
+const portfolioSyncStatus = document.getElementById('portfolioSyncStatus');
+const previousPage = document.getElementById('previousPage');
+const nextPage = document.getElementById('nextPage');
+const startReading = document.getElementById('startReading');
+const singlePageMode = window.matchMedia('(max-width: 700px)');
+let readerPages = [...document.querySelectorAll('.reader-page')];
+const originalProjectPages = [...document.querySelectorAll('.project-page')];
+const originalProjectIds = originalProjectPages.map((page) => page.id);
+let additionalProjectPages = [];
+let currentPageIndex = 0;
+
+function setPortfolioSyncStatus(message, connected = false) {
+    if (!portfolioSyncStatus) return;
+    portfolioSyncStatus.textContent = message;
+    portfolioSyncStatus.classList.toggle('is-connected', connected);
+    portfolioSyncStatus.classList.toggle('is-offline', !connected);
+}
+
+function safeWebUrl(value, allowRelative = false) {
+    if (!value || typeof value !== 'string') return '';
+    try {
+        const url = new URL(value, document.baseURI);
+        if (!['http:', 'https:'].includes(url.protocol)) return '';
+        if (!allowRelative && url.origin === window.location.origin && !/^https?:\/\//i.test(value)) return '';
+        return url.href;
+    } catch {
+        return '';
+    }
+}
+
+function createProjectFact(facts, label, value) {
+    const text = Array.isArray(value) ? value.filter(Boolean).join(' · ') : String(value || '').trim();
+    if (!text) return;
+    const row = document.createElement('div');
+    const term = document.createElement('dt');
+    const description = document.createElement('dd');
+    term.textContent = label;
+    description.textContent = text;
+    row.append(term, description);
+    facts.append(row);
+}
+
+function renderProjectPage(page, project, index) {
+    const title = String(project.title || 'Untitled project').trim();
+    const projectId = String(project._id || '');
+    page.hidden = false;
+    page.className = 'reader-page project-page';
+    page.id = index < originalProjectIds.length
+        ? originalProjectIds[index]
+        : `project-managed-${projectId.replace(/[^a-zA-Z0-9_-]/g, '') || index}`;
+    page.dataset.projectId = projectId;
+    page.innerHTML = '';
+
+    const content = document.createElement('div');
+    content.className = 'page-content';
+    const chapter = document.createElement('p');
+    chapter.className = 'chapter-label';
+    chapter.textContent = `CHAPTER 04 — PROJECT ${String(index + 1).padStart(2, '0')}`;
+    const heading = document.createElement('h2');
+    heading.className = 'page-heading';
+    heading.id = `project-heading-${index + 1}`;
+    heading.textContent = title;
+    page.setAttribute('aria-labelledby', heading.id);
+
+    const preview = document.createElement('img');
+    preview.className = 'project-preview';
+    preview.loading = 'lazy';
+    const imageSource = Array.isArray(project.images) ? project.images[0] : project.image;
+    preview.src = safeWebUrl(imageSource, true) || 'dashboard-preview.svg';
+    preview.alt = imageSource ? `Preview image for ${title}` : `Illustrative preview for ${title}, not a product screenshot`;
+
+    const summary = document.createElement('p');
+    summary.className = 'project-summary';
+    summary.textContent = String(project.description || '').trim();
+
+    const facts = document.createElement('dl');
+    facts.className = 'project-facts';
+    createProjectFact(facts, 'TECHNOLOGY', project.technologies);
+    createProjectFact(facts, 'PROBLEM', project.problem);
+    createProjectFact(facts, 'MY ROLE', project.role);
+    createProjectFact(facts, 'KEY FEATURES', project.features);
+
+    const actions = document.createElement('div');
+    actions.className = 'project-actions';
+    const links = [
+        [project.liveDemoLink, 'Live demo'],
+        [project.githubLink, 'GitHub repository']
+    ].filter(([href]) => safeWebUrl(href));
+    if (links.length) {
+        links.forEach(([href, label]) => {
+            const link = document.createElement('a');
+            link.className = 'text-link';
+            link.href = safeWebUrl(href);
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = label;
+            actions.append(link);
+        });
+    } else {
+        const unavailable = document.createElement('span');
+        unavailable.textContent = 'Project links not provided';
+        actions.append(unavailable);
+    }
+
+    const pageNumber = document.createElement('span');
+    pageNumber.className = 'printed-page-number';
+    content.append(chapter, heading, preview, summary, facts, actions);
+    page.append(content, pageNumber);
+}
+
+function renderManagedProjects(projects) {
+    const activeProjects = projects.filter((project) => project.status !== 'inactive');
+    const projectContentsLabel = document.querySelector('.contents-list a[href="#project-prayer"] small');
+    if (projectContentsLabel) {
+        projectContentsLabel.textContent = `${activeProjects.length} published project${activeProjects.length === 1 ? '' : 's'}`;
+    }
+    const requiredExtras = Math.max(0, activeProjects.length - originalProjectPages.length);
+    while (additionalProjectPages.length < requiredExtras) {
+        const page = document.createElement('article');
+        page.className = 'reader-page project-page';
+        const educationPage = document.getElementById('education');
+        educationPage?.parentNode?.insertBefore(page, educationPage);
+        additionalProjectPages.push(page);
+    }
+
+    const projectPages = [...originalProjectPages, ...additionalProjectPages];
+    projectPages.forEach((page, index) => {
+        const project = activeProjects[index];
+        if (!project) {
+            page.hidden = true;
+            page.classList.remove('is-visible');
+            page.removeAttribute('data-project-id');
+            return;
+        }
+        renderProjectPage(page, project, index);
+    });
+
+    if (!activeProjects.length) {
+        const page = originalProjectPages[0];
+        page.hidden = false;
+        page.className = 'reader-page project-page';
+        page.removeAttribute('data-project-id');
+        page.innerHTML = '<div class="page-content"><p class="chapter-label">CHAPTER 04 — FEATURED PROJECTS</p><h2 class="page-heading">Projects</h2><p class="project-summary">No projects are currently published.</p></div><span class="printed-page-number"></span>';
+    }
+
+    refreshReaderPages();
+}
+
+function renderManagedSkills(skills) {
+    const groups = [...document.querySelectorAll('.skill-mini[data-skill-category]')];
+    const normalizedSkills = skills.filter((skill) => String(skill.name || '').trim());
+    groups.forEach((group) => {
+        const category = group.dataset.skillCategory.toLowerCase();
+        const chips = group.querySelector('.skill-chips');
+        const matches = normalizedSkills.filter((skill) => String(skill.category || '').toLowerCase() === category);
+        group.hidden = matches.length === 0;
+        if (!chips) return;
+        chips.replaceChildren(...matches.map((skill) => {
+            const chip = document.createElement('span');
+            chip.textContent = skill.name;
+            return chip;
+        }));
+    });
+
+    document.querySelectorAll('.skill-groups').forEach((container) => {
+        container.querySelector('.skill-empty')?.remove();
+        if ([...container.querySelectorAll('.skill-mini')].some((group) => !group.hidden)) return;
+        const message = document.createElement('p');
+        message.className = 'skill-empty';
+        message.textContent = normalizedSkills.length
+            ? 'No skills are published in this section.'
+            : 'No skills are currently published.';
+        container.append(message);
+    });
+}
+
+function updateBookPageTargets() {
+    document.querySelectorAll('[data-book-page]').forEach((link) => {
+        const targetId = link.getAttribute('href')?.slice(1);
+        const index = readerPages.findIndex((page) => page.id === targetId);
+        if (index >= 0) link.dataset.bookPage = String(index);
+    });
+}
+
+function refreshReaderPages() {
+    const currentPageId = readerPages[currentPageIndex]?.id;
+    readerPages = [...document.querySelectorAll('.reader-page:not([hidden])')];
+    readerPages.forEach((page, index) => {
+        const number = page.querySelector('.printed-page-number');
+        if (number) number.textContent = String(index + 1).padStart(2, '0');
+    });
+    const preservedIndex = readerPages.findIndex((page) => page.id === currentPageId);
+    currentPageIndex = preservedIndex >= 0 ? preservedIndex : Math.min(currentPageIndex, readerPages.length - 1);
+    updateBookPageTargets();
+    updateReader();
+}
+
+async function fetchPublicCollection(path) {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 10000);
+    try {
+        const response = await fetch(`${API_BASE}${path}`, {
+            headers: { Accept: 'application/json' },
+            signal: controller.signal
+        });
+        if (!response.ok) throw new Error(`Dashboard content request failed (${response.status})`);
+        const result = await response.json();
+        if (!Array.isArray(result.data)) throw new Error(`Dashboard returned invalid ${path} data`);
+        return result.data;
+    } finally {
+        window.clearTimeout(timeout);
+    }
+}
+
+async function syncManagedContent() {
+    setPortfolioSyncStatus('Syncing dashboard content…');
+    try {
+        const [projects, skills] = await Promise.all([
+            fetchPublicCollection('/projects'),
+            fetchPublicCollection('/skills')
+        ]);
+        renderManagedProjects(projects);
+        renderManagedSkills(skills);
+        setPortfolioSyncStatus('Synced with dashboard', true);
+    } catch (error) {
+        setPortfolioSyncStatus('Dashboard offline · built-in content shown');
+        console.warn('Portfolio content sync failed', error);
+    }
+}
+
+let contentSyncTimer;
+function scheduleManagedContentSync() {
+    window.clearTimeout(contentSyncTimer);
+    contentSyncTimer = window.setTimeout(syncManagedContent, 120);
+}
+
+function wrapAboutHeading() {
+    const heading = document.getElementById('about-heading');
+    if (!heading || heading.dataset.animated === 'true') return;
+    const text = heading.textContent || '';
+    heading.replaceChildren(...Array.from(text).map((character, index) => {
+        const letter = document.createElement('span');
+        letter.className = 'about-letter';
+        letter.setAttribute('aria-hidden', 'true');
+        letter.style.setProperty('--letter-index', String(index));
+        letter.textContent = character === ' ' ? '\u00a0' : character;
+        return letter;
+    }));
+    heading.dataset.animated = 'true';
+}
+
+const aboutAnimatedText = document.getElementById('aboutAnimatedText');
+const aboutFocusPhrases = [
+    'Full-Stack Software Developer',
+    'Generative AI Enthusiast',
+    'Business Leadership',
+    'Engineering Mindset'
+];
+let aboutPhraseIndex = 0;
+let aboutCharacterIndex = 0;
+let aboutIsDeleting = false;
+let aboutAnimationTimer = null;
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function startAboutTextAnimation() {
+    if (!aboutAnimatedText || aboutAnimationTimer !== null) return;
+    if (prefersReducedMotion.matches) {
+        aboutAnimatedText.textContent = aboutFocusPhrases[0];
+        return;
+    }
+
+    const typeNextCharacter = () => {
+        const phrase = aboutFocusPhrases[aboutPhraseIndex];
+        aboutAnimatedText.textContent = phrase.slice(0, aboutCharacterIndex);
+        let delay = aboutIsDeleting ? 35 : 58;
+
+        if (!aboutIsDeleting && aboutCharacterIndex === phrase.length) {
+            aboutIsDeleting = true;
+            delay = 1500;
+        } else if (aboutIsDeleting && aboutCharacterIndex === 0) {
+            aboutIsDeleting = false;
+            aboutPhraseIndex = (aboutPhraseIndex + 1) % aboutFocusPhrases.length;
+            delay = 300;
+        } else {
+            aboutCharacterIndex += aboutIsDeleting ? -1 : 1;
+        }
+
+        aboutAnimationTimer = window.setTimeout(() => {
+            aboutAnimationTimer = null;
+            typeNextCharacter();
+        }, delay);
+    };
+
+    typeNextCharacter();
+}
+
+function stopAboutTextAnimation() {
+    if (aboutAnimationTimer === null) return;
+    window.clearTimeout(aboutAnimationTimer);
+    aboutAnimationTimer = null;
+}
+
+function currentSpreadStart() {
+    return singlePageMode.matches ? currentPageIndex : Math.floor(currentPageIndex / 2) * 2;
+}
+
+function updateReader() {
+    if (!readerPages.length) return;
+    const compact = singlePageMode.matches;
+    const firstVisiblePage = currentSpreadStart();
+    const visiblePageCount = compact ? 1 : 2;
+
+    readerPages.forEach((page, index) => {
+        const isVisible = index >= firstVisiblePage && index < firstVisiblePage + visiblePageCount;
+        page.classList.toggle('is-visible', isVisible);
+        page.setAttribute('aria-hidden', String(!isVisible));
+        page.inert = !isVisible;
+    });
+    if (document.getElementById('about')?.classList.contains('is-visible')) {
+        startAboutTextAnimation();
+    } else {
+        stopAboutTextAnimation();
+    }
+
+    if (pageIndicator) {
+        const first = String(firstVisiblePage + 1).padStart(2, '0');
+        const last = String(Math.min(firstVisiblePage + visiblePageCount, readerPages.length)).padStart(2, '0');
+        pageIndicator.textContent = compact
+            ? `Page ${first} / ${readerPages.length}`
+            : `Pages ${first}–${last} / ${readerPages.length}`;
+    }
+
+    const progress = readerPages.length > 1
+        ? firstVisiblePage / (readerPages.length - 1)
+        : 1;
+    const percentage = Math.round(progress * 100);
+    if (readingProgress) readingProgress.style.width = `${percentage}%`;
+    if (pageProgress) pageProgress.style.width = `${percentage}%`;
+    readingTrack?.setAttribute('aria-valuenow', String(percentage));
+    if (previousPage) previousPage.disabled = firstVisiblePage === 0;
+    if (nextPage) nextPage.disabled = firstVisiblePage + visiblePageCount >= readerPages.length;
+
+    document.querySelectorAll('[data-book-page]').forEach(link => {
+        const targetPage = Number(link.dataset.bookPage);
+        const isCurrent = targetPage >= firstVisiblePage && targetPage < firstVisiblePage + visiblePageCount;
+        link.classList.toggle('active', isCurrent);
+        if (isCurrent) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+    });
+}
+
+function showPage(index, animate = true) {
+    if (!readerPages.length) return;
+    currentPageIndex = Math.max(0, Math.min(index, readerPages.length - 1));
+    if (animate) {
+        readerShell?.classList.remove('is-turning');
+        void readerShell?.offsetWidth;
+        readerShell?.classList.add('is-turning');
+        window.setTimeout(() => readerShell?.classList.remove('is-turning'), 280);
+    }
+    updateReader();
+    readerPages
+        .slice(currentSpreadStart(), currentSpreadStart() + (singlePageMode.matches ? 1 : 2))
+        .filter((page) => page.classList.contains('project-page') && page.dataset.projectId)
+        .forEach((page) => trackVisitor('project', page.dataset.projectId));
+}
+
+function openBook(index = 0) {
+    if (coverPage) coverPage.hidden = true;
+    if (readerShell) {
+        readerShell.hidden = false;
+        readerShell.focus({ preventScroll: true });
+    }
+    showPage(index, false);
+}
+
+function returnToCover() {
+    stopAboutTextAnimation();
+    if (readerShell) readerShell.hidden = true;
+    if (coverPage) coverPage.hidden = false;
+    readerPages.forEach((page) => {
+        page.classList.remove('is-visible');
+        page.setAttribute('aria-hidden', 'true');
+        page.inert = true;
+    });
+    document.querySelectorAll('[data-book-page]').forEach(link => {
+        link.classList.remove('active');
+        link.removeAttribute('aria-current');
+    });
+}
+
+function closeChapterMenu() {
+    navMenu?.classList.remove('active');
+    menuToggle?.setAttribute('aria-expanded', 'false');
+    menuToggle?.setAttribute('aria-label', 'Open chapter menu');
+    const icon = menuToggle?.querySelector('i');
+    if (icon) icon.className = 'fas fa-bars';
+}
+
+startReading?.addEventListener('click', () => openBook(0));
+document.getElementById('backToCover')?.addEventListener('click', returnToCover);
+document.getElementById('openContents')?.addEventListener('click', () => openBook(1));
+previousPage?.addEventListener('click', () => showPage(currentSpreadStart() - (singlePageMode.matches ? 1 : 2)));
+nextPage?.addEventListener('click', () => showPage(currentSpreadStart() + (singlePageMode.matches ? 1 : 2)));
+document.getElementById('skipToBook')?.addEventListener('click', event => {
+    event.preventDefault();
+    openBook(0);
+});
+
+document.querySelectorAll('[data-book-page]').forEach(link => {
+    link.addEventListener('click', event => {
+        event.preventDefault();
+        openBook(Number(link.dataset.bookPage));
+        closeChapterMenu();
+    });
+});
+
+document.querySelectorAll('[data-book-cover]').forEach(link => {
+    link.addEventListener('click', event => {
+        event.preventDefault();
+        returnToCover();
+        closeChapterMenu();
+    });
+});
+
+singlePageMode.addEventListener('change', updateReader);
+
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+        if (navMenu?.classList.contains('active')) closeChapterMenu();
+        else if (readerShell && !readerShell.hidden) returnToCover();
+        return;
+    }
+    if (readerShell?.hidden || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'BUTTON'].includes(event.target.tagName)) return;
+    if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        nextPage?.click();
+    } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        previousPage?.click();
+    }
+});
+
+if ('BroadcastChannel' in window) {
+    const contentChannel = new BroadcastChannel(portfolioSyncChannel);
+    contentChannel.onmessage = (event) => {
+        if (['projects:updated', 'skills:updated'].includes(event.data?.type)) {
+            scheduleManagedContentSync();
+        }
+    };
+    window.addEventListener('beforeunload', () => contentChannel.close(), { once: true });
+}
+
+window.addEventListener('storage', (event) => {
+    if (event.key !== 'portfolio_dashboard_sync' || !event.newValue) return;
+    try {
+        const message = JSON.parse(event.newValue);
+        if (['projects:updated', 'skills:updated'].includes(message.type)) {
+            scheduleManagedContentSync();
+        }
+    } catch (error) {
+        console.warn('Dashboard sync payload invalid', error);
+    }
+});
+
+window.addEventListener('focus', scheduleManagedContentSync);
+
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+        scheduleManagedContentSync();
+        updateReader();
+    } else {
+        stopAboutTextAnimation();
+    }
+});
+
+let touchStartX = 0;
+const bookStage = document.querySelector('.book-stage');
+bookStage?.addEventListener('touchstart', event => {
+    touchStartX = event.changedTouches[0]?.clientX || 0;
+}, { passive: true });
+bookStage?.addEventListener('touchend', event => {
+    const touchEndX = event.changedTouches[0]?.clientX || 0;
+    const distance = touchEndX - touchStartX;
+    if (Math.abs(distance) < 55) return;
+    if (distance < 0) nextPage?.click();
+    else previousPage?.click();
+}, { passive: true });
+
+wrapAboutHeading();
+refreshReaderPages();
+syncManagedContent();
+
+const assistantPanel = document.getElementById('assistantPanel');
+const assistantToggle = document.getElementById('assistantToggle');
+const assistantClose = document.getElementById('assistantClose');
+const assistantClear = document.getElementById('assistantClear');
+const assistantMessages = document.getElementById('assistantMessages');
+const assistantSuggestions = document.getElementById('assistantSuggestions');
+const assistantForm = document.getElementById('assistantForm');
+const assistantInput = document.getElementById('assistantInput');
+const assistantSend = document.getElementById('assistantSend');
+const assistantHistoryKey = 'portfolio_assistant_history';
+const assistantWelcome = "Hi! I'm Ali's AI assistant. How can I help you today?";
+let assistantHistory = [];
+let assistantIsSending = false;
+let assistantCloseTimer;
+
+function saveAssistantHistory() {
+    try {
+        sessionStorage.setItem(assistantHistoryKey, JSON.stringify(assistantHistory.slice(-60)));
+    } catch (error) {
+        console.warn('Assistant session history could not be saved', error);
+    }
+}
+
+function loadAssistantHistory() {
+    try {
+        const saved = JSON.parse(sessionStorage.getItem(assistantHistoryKey) || '[]');
+        if (!Array.isArray(saved)) throw new Error('Assistant history must be an array');
+        return saved
+            .filter((message) => ['user', 'assistant'].includes(message?.role)
+                && typeof message.content === 'string'
+                && message.content.length <= 4000)
+            .slice(-60);
+    } catch (error) {
+        console.warn('Assistant session history could not be restored', error);
+        try {
+            sessionStorage.removeItem(assistantHistoryKey);
+        } catch (storageError) {
+            console.warn('Invalid assistant history could not be cleared', storageError);
+        }
+        return [];
+    }
+}
+
+function assistantTime() {
+    return new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+
+function openContactFromAssistant(event) {
+    event.preventDefault();
+    closeAssistantPanel();
+    const contactPageIndex = readerPages.findIndex((page) => page.id === 'contact');
+    openBook(contactPageIndex >= 0 ? contactPageIndex : 0);
+}
+
+function appendAssistantText(container, text) {
+    const pattern = /https?:\/\/[^\s<>"'`]+|\/#contact|#contact/g;
+    let cursor = 0;
+    for (const match of text.matchAll(pattern)) {
+        const start = match.index;
+        const rawLink = match[0];
+        const punctuation = rawLink.match(/[.,!?;:]+$/)?.[0] || '';
+        const value = punctuation ? rawLink.slice(0, -punctuation.length) : rawLink;
+        if (start > cursor) container.append(document.createTextNode(text.slice(cursor, start)));
+
+        const link = document.createElement('a');
+        if (value === '#contact' || value === '/#contact') {
+            link.href = '#contact';
+            link.textContent = 'Contact Ali';
+            link.addEventListener('click', openContactFromAssistant);
+        } else {
+            try {
+                const url = new URL(value);
+                if (!['http:', 'https:'].includes(url.protocol)) {
+                    container.append(document.createTextNode(value));
+                    cursor = start + rawLink.length;
+                    continue;
+                }
+                link.href = url.href;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.textContent = value;
+            } catch {
+                container.append(document.createTextNode(value));
+                cursor = start + rawLink.length;
+                continue;
+            }
+        }
+        container.append(link, document.createTextNode(punctuation));
+        cursor = start + rawLink.length;
+    }
+    if (cursor < text.length) container.append(document.createTextNode(text.slice(cursor)));
+}
+
+function addAssistantMessage(role, text, options = {}) {
+    const message = document.createElement('article');
+    message.className = `assistant-message ${role === 'user' ? 'assistant-message-user' : 'assistant-message-bot'}`;
+    const bubble = document.createElement('div');
+    bubble.className = 'assistant-bubble';
+    const paragraph = document.createElement('p');
+    if (options.typing) {
+        bubble.setAttribute('role', 'status');
+        bubble.setAttribute('aria-label', "Ali's assistant is typing");
+        const indicator = document.createElement('span');
+        indicator.className = 'assistant-typing';
+        for (let index = 0; index < 3; index += 1) {
+            indicator.append(document.createElement('span'));
+        }
+        bubble.append(indicator);
+        message.dataset.typing = 'true';
+    } else if (role === 'assistant') {
+        appendAssistantText(paragraph, text);
+    } else {
+        paragraph.textContent = text;
+    }
+    if (!options.typing) bubble.append(paragraph);
+    const time = document.createElement('time');
+    time.className = 'assistant-time';
+    time.textContent = assistantTime();
+    time.dateTime = new Date().toISOString();
+    message.append(bubble, time);
+    assistantMessages.append(message);
+    assistantMessages.scrollTop = assistantMessages.scrollHeight;
+    return { message, bubble, paragraph };
+}
+
+function renderAssistantHistory() {
+    assistantMessages.replaceChildren();
+    addAssistantMessage('assistant', assistantWelcome);
+    assistantHistory.forEach(({ role, content }) => addAssistantMessage(role, content));
+    assistantSuggestions.hidden = assistantHistory.length > 0;
+}
+
+function openAssistantPanel() {
+    window.clearTimeout(assistantCloseTimer);
+    assistantPanel.hidden = false;
+    assistantToggle.setAttribute('aria-expanded', 'true');
+    assistantToggle.setAttribute('aria-label', "Close Ali's AI assistant");
+    window.requestAnimationFrame(() => assistantPanel.classList.add('is-open'));
+    window.setTimeout(() => assistantInput.focus(), 80);
+}
+
+function closeAssistantPanel() {
+    if (assistantPanel.hidden) return;
+    assistantPanel.classList.remove('is-open');
+    assistantToggle.setAttribute('aria-expanded', 'false');
+    assistantToggle.setAttribute('aria-label', "Open chat with Ali's AI assistant");
+    assistantCloseTimer = window.setTimeout(() => {
+        if (!assistantPanel.classList.contains('is-open')) assistantPanel.hidden = true;
+    }, 180);
+    assistantToggle.focus();
+}
+
+async function streamAssistantReply(messages, onText) {
+    const response = await fetch(`${API_BASE}/assistant/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+        body: JSON.stringify({ messages })
+    });
+
+    if (!response.ok) {
+        let result = {};
+        try {
+            result = await response.json();
+        } catch (error) {
+            console.warn('Assistant error response was not JSON', error);
+        }
+        const validationMessage = result.errors?.[0]?.msg;
+        const requestError = new Error(result.message || validationMessage || 'The assistant could not answer. Please try again.');
+        requestError.status = response.status;
+        throw requestError;
+    }
+    if (!response.body) throw new Error('Streaming is unavailable in this browser. Please try again.');
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let answer = '';
+    let streamEnded = false;
+    const processEvent = (event) => {
+        const data = event.split(/\r?\n/)
+            .filter((line) => line.startsWith('data:'))
+            .map((line) => line.slice(5).trim())
+            .join('\n');
+        if (!data) return;
+        let payload;
+        try {
+            payload = JSON.parse(data);
+        } catch {
+            throw new Error('The assistant sent an unreadable response. Please try again.');
+        }
+        if (payload.type === 'error') throw new Error(payload.message || 'The assistant stream was interrupted.');
+        if (payload.type === 'delta' && typeof payload.text === 'string') {
+            answer += payload.text;
+            onText(answer);
+        }
+        if (payload.type === 'done') streamEnded = true;
+    };
+
+    while (!streamEnded) {
+        const { value, done } = await reader.read();
+        buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
+        const events = buffer.split(/\r?\n\r?\n/);
+        buffer = events.pop() || '';
+        events.forEach(processEvent);
+        if (done) {
+            if (buffer.trim()) processEvent(buffer);
+            break;
+        }
+    }
+    if (!answer.trim()) throw new Error('The assistant returned an empty response. Please try again.');
+    return answer.trim();
+}
+
+async function buildLocalPortfolioFallback(message) {
+    const [{ portfolioKnowledge }, { buildPortfolioFallbackResponse }] = await Promise.all([
+        import('./src/data/portfolioKnowledge.js'),
+        import('./src/data/assistantFallback.js')
+    ]);
+    const staticAnswer = buildPortfolioFallbackResponse(message, portfolioKnowledge);
+    if (staticAnswer) return staticAnswer;
+
+    const query = message.toLowerCase();
+    const needsProjects = /\b(?:projects?|portfolio work)\b/.test(query);
+    const needsSkills = /\b(?:skills?|technologies|technology|tech stack)\b/.test(query);
+    if (!needsProjects && !needsSkills) return null;
+
+    const [projects, skills] = await Promise.all([
+        needsProjects ? fetchPublicCollection('/projects') : Promise.resolve(undefined),
+        needsSkills ? fetchPublicCollection('/skills') : Promise.resolve(undefined)
+    ]);
+    return buildPortfolioFallbackResponse(message, {
+        ...portfolioKnowledge,
+        ...(projects ? { projects } : {}),
+        ...(skills ? { skills } : {})
+    });
+}
+
+function completeAssistantReply(reply, userText, answer) {
+    if (reply.message.dataset.typing === 'true') {
+        reply.message.dataset.typing = 'false';
+        reply.bubble.removeAttribute('role');
+        reply.bubble.removeAttribute('aria-label');
+        reply.bubble.replaceChildren(reply.paragraph);
+    }
+    reply.paragraph.replaceChildren();
+    appendAssistantText(reply.paragraph, answer);
+    assistantHistory = [...assistantHistory, { role: 'user', content: userText }, { role: 'assistant', content: answer }].slice(-60);
+    saveAssistantHistory();
+}
+
+async function sendAssistantMessage(value) {
+    const text = String(value || '').trim();
+    if (!text || assistantIsSending || text.length > 2000) return;
+    assistantIsSending = true;
+    assistantSend.disabled = true;
+    assistantSuggestions.hidden = true;
+    addAssistantMessage('user', text);
+    assistantInput.value = '';
+    assistantInput.style.height = 'auto';
+    const reply = addAssistantMessage('assistant', '', { typing: true });
+    let hasStreamedText = false;
+
+    try {
+        let localAnswer = null;
+        try {
+            localAnswer = await buildLocalPortfolioFallback(text);
+        } catch (error) {
+            console.warn('Local portfolio answer could not be built', error);
+        }
+        if (localAnswer) {
+            completeAssistantReply(reply, text, localAnswer);
+            return;
+        }
+
+        const messages = [...assistantHistory.slice(-11), { role: 'user', content: text }];
+        const answer = await streamAssistantReply(messages, (content) => {
+            if (!hasStreamedText) {
+                hasStreamedText = true;
+                reply.message.dataset.typing = 'false';
+                reply.bubble.removeAttribute('role');
+                reply.bubble.removeAttribute('aria-label');
+                reply.bubble.replaceChildren(reply.paragraph);
+            }
+            reply.paragraph.textContent = content;
+            assistantMessages.scrollTop = assistantMessages.scrollHeight;
+        });
+        completeAssistantReply(reply, text, answer);
+    } catch (error) {
+        reply.message.remove();
+        addAssistantMessage('assistant', error instanceof TypeError
+            ? 'The AI service is unreachable right now. Please try again later.'
+            : error.status === 503
+                ? "General AI replies are unavailable right now. I can still answer questions about Ali's portfolio. Please contact Ali for other help."
+            : error.message || 'The assistant is temporarily unavailable. Please try again.');
+    } finally {
+        assistantIsSending = false;
+        assistantSend.disabled = false;
+        assistantInput.focus();
+    }
+}
+
+assistantHistory = loadAssistantHistory();
+renderAssistantHistory();
+assistantToggle.addEventListener('click', () => {
+    if (assistantPanel.hidden) openAssistantPanel();
+    else closeAssistantPanel();
+});
+assistantClose.addEventListener('click', closeAssistantPanel);
+assistantClear.addEventListener('click', () => {
+    assistantHistory = [];
+    saveAssistantHistory();
+    renderAssistantHistory();
+    assistantInput.focus();
+});
+assistantForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    sendAssistantMessage(assistantInput.value);
+});
+assistantInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        assistantForm.requestSubmit();
+    }
+});
+assistantInput.addEventListener('input', () => {
+    assistantInput.style.height = 'auto';
+    assistantInput.style.height = `${Math.min(assistantInput.scrollHeight, 90)}px`;
+});
+assistantSuggestions.addEventListener('click', (event) => {
+    const suggestion = event.target.closest('button');
+    if (suggestion) sendAssistantMessage(suggestion.textContent);
+});
+document.querySelector('.assistant-contact')?.addEventListener('click', closeAssistantPanel);
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !assistantPanel.hidden) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        closeAssistantPanel();
+    }
+}, true);

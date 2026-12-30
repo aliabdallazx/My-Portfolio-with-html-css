@@ -16,12 +16,13 @@ import aboutRoutes from './src/routes/about.routes.js';
 import messageRoutes from './src/routes/message.routes.js';
 import analyticsRoutes from './src/routes/analytics.routes.js';
 import notificationRoutes from './src/routes/notification.routes.js';
+import assistantRoutes from './src/routes/assistant.routes.js';
 import { errorHandler } from './src/middleware/error.middleware.js';
 import { requestLogger } from './src/middleware/logger.middleware.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { initializeSocket } from './src/sockets/socket.js';
-import { seedAdmin } from './src/services/bootstrap.js';
+import { seedAdmin, seedPortfolioContent } from './src/services/bootstrap.js';
 
 dotenv.config();
 
@@ -37,7 +38,13 @@ const io = new Server(server, {
   }
 });
 
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      'img-src': ["'self'", 'data:', 'https:']
+    }
+  }
+}));
 const parsedAllowedOrigins = (process.env.CORS_ORIGIN || '')
   .split(',')
   .map((value) => value.trim())
@@ -66,6 +73,17 @@ app.use(cors({
   },
   credentials: true
 }));
+const assistantLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: Number(process.env.AI_CHAT_RATE_LIMIT_MAX || 12),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'You have reached the assistant request limit. Please wait a few minutes and try again.'
+  }
+});
+app.use('/api/assistant', assistantLimiter, express.json({ limit: '32kb' }));
 app.use(express.json({ limit: '20mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan('dev'));
@@ -94,6 +112,7 @@ app.use('/api/about', aboutRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/assistant', assistantRoutes);
 
 // Serve frontend static files from the project root
 app.use(express.static(path.join(__dirname)));
@@ -111,14 +130,16 @@ initializeSocket(io);
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
+const HOST = process.env.HOST || (process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1');
 
 const startServer = async () => {
   try {
     await connectDB();
     await seedAdmin();
-    server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+    await seedPortfolioContent();
+    server.listen(PORT, HOST, () => console.log(`Server running at http://${HOST}:${PORT}`));
   } catch (error) {
-    console.error('MongoDB connection error:', error);
+    console.error('Server startup failed:', error);
     process.exit(1);
   }
 };

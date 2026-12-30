@@ -2,427 +2,365 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ali Abdalla | Full-Stack Developer & AI Enthusiast</title>
-    <meta name="description" content="Professional portfolio for Ali Abdalla Ismail Abdalla, a full-stack developer with expertise in modern web development, AI solutions, and business leadership.">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#17231f">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Ali Abdalla">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./assets/app-icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./assets/app-icon-192.png">
+    <meta name="description" content="The professional portfolio book of Ali Abdalla Ismail Abdalla: full-stack software development, technical expertise, selected projects, and contact details.">
+    <meta name="author" content="Ali Abdalla Ismail Abdalla">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Ali Abdalla — Software Developer">
+    <meta property="og:description" content="A professional portfolio book by Ali Abdalla Ismail Abdalla.">
+    <meta property="og:image" content="alzaimali.png">
+    <title>Ali Abdalla — Software Developer | Portfolio Book</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="glass-orb" aria-hidden="true"></div>
-    <div class="glass-orb-2" aria-hidden="true"></div>
-    <header class="header">
-        <div class="container nav-container">
-            <a href="#home" class="brand" aria-label="Ali Abdalla">
-                <span class="brand-letter brand-a">A</span>
-                <span class="brand-letter brand-l">L</span>
-                <span class="brand-letter brand-i">I</span>
-                <span class="brand-letter brand-space"> </span>
-                <span class="brand-letter brand-a2">A</span>
-                <span class="brand-letter brand-b">B</span>
-                <span class="brand-letter brand-d">D</span>
-                <span class="brand-letter brand-a3">A</span>
-                <span class="brand-letter brand-l2">L</span>
-                <span class="brand-letter brand-l3">L</span>
-                <span class="brand-letter brand-a4">A</span>
-            </a>
-            <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-controls="navMenu" aria-expanded="false">
-                <i class="fas fa-bars"></i>
-            </button>
-            <div class="nav-actions">
-                <div class="lang-switch" aria-label="Language switch">
-                    <button class="lang-btn active" data-lang="en">EN</button>
-                    <button class="lang-btn" data-lang="ar">AR</button>
-                </div>
-                <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
-                    <i class="fas fa-moon"></i>
-                </button>
-                <nav class="nav-menu" id="navMenu">
-                    <a href="#home" class="nav-link"><i class="fas fa-home"></i><span data-i18n="nav_home">Home</span></a>
-                    <a href="#about" class="nav-link"><i class="fas fa-user"></i><span data-i18n="nav_about">About</span></a>
-                    <a href="#services" class="nav-link"><i class="fas fa-briefcase"></i><span data-i18n="nav_services">Services</span></a>
-                    <a href="#skills" class="nav-link"><i class="fas fa-code"></i><span data-i18n="nav_skills">Skills</span></a>
-                    <a href="#experience" class="nav-link"><i class="fas fa-chart-line"></i><span data-i18n="nav_experience">Experience</span></a>
-                    <a href="#projects" class="nav-link"><i class="fas fa-layer-group"></i><span data-i18n="nav_projects">Projects</span></a>
-                    <a href="#contact" class="nav-link"><i class="fas fa-paper-plane"></i><span data-i18n="nav_contact">Contact</span></a>
-                </nav>
+    <a class="skip-link" href="#bookContent" id="skipToBook">Skip to the portfolio book</a>
+    <div class="reading-track" role="progressbar" aria-label="Portfolio reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span id="readingProgress"></span>
+    </div>
+
+    <header class="site-header">
+        <a class="wordmark" href="#home" data-book-cover aria-label="Return to the cover">
+            <span class="wordmark-mark">AA</span>
+            <span class="wordmark-name">Ali Abdalla <small>Portfolio book</small></span>
+        </a>
+        <nav class="nav-menu" id="navMenu" aria-label="Book chapters">
+            <a class="nav-link" href="#home" data-book-cover>Cover</a>
+            <a class="nav-link" href="#about" data-book-page="2" data-i18n="nav_about">About</a>
+            <a class="nav-link" href="#skills" data-book-page="4" data-i18n="nav_skills">Expertise</a>
+            <a class="nav-link" href="#experience" data-book-page="5" data-i18n="nav_experience">Experience</a>
+            <a class="nav-link" href="#project-prayer" data-book-page="6" data-i18n="nav_projects">Projects</a>
+            <a class="nav-link" href="#contact" data-book-page="11" data-i18n="nav_contact">Contact</a>
+        </nav>
+        <div class="header-tools">
+            <div class="lang-switch" aria-label="Language">
+                <button class="lang-btn active" type="button" data-lang="en" aria-label="English">EN</button>
+                <button class="lang-btn" type="button" data-lang="ar" aria-label="Arabic">AR</button>
             </div>
+            <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme">
+                <i class="fas fa-moon" aria-hidden="true"></i>
+            </button>
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open chapter menu" aria-controls="navMenu" aria-expanded="false">
+                <i class="fas fa-bars" aria-hidden="true"></i>
+            </button>
         </div>
     </header>
 
-    <main id="home">
-        <section class="hero section">
-            <div class="container hero-grid">
-                <div class="hero-content reveal">
-                    <p class="eyebrow" data-i18n="hero_eyebrow">Full-Stack Software Developer • Generative AI Enthusiast • Business Leader</p>
-                    <h1 data-i18n="hero_name">ALI ABDALLA ISMAIL ABDALLA</h1>
-                    <div class="animated-text-wrap" aria-live="polite">
-                        <span class="animated-prefix" data-i18n="hero_prefix">I create</span>
-                        <span class="animated-text" id="heroText"></span>
+    <main id="home" class="portfolio-reader">
+        <section class="cover-page" id="cover" aria-labelledby="cover-title">
+            <div class="cover-inner">
+                <div class="cover-copy">
+                    <p class="cover-kicker"><span></span> A professional portfolio · 2026</p>
+                    <p class="cover-series">THE DEVELOPER'S BOOK</p>
+                    <h1 id="cover-title">Ali Abdalla<br><em>Ismail Abdalla</em></h1>
+                    <p class="cover-role">Full-Stack Software Developer</p>
+                    <p class="cover-tagline">Building thoughtful digital experiences with strong engineering, purposeful design, and an eye for what comes next.</p>
+                    <div class="cover-actions">
+                        <button class="button button-light" id="startReading" type="button">Open the book <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+                        <a class="cover-download" href="my-personal-cv/Ali-Abdalla-Resume.pdf" download><i class="fas fa-arrow-down" aria-hidden="true"></i> Download CV</a>
                     </div>
-                    <p class="hero-text" data-i18n="hero_text">I build modern, scalable digital experiences with thoughtful strategy, strong engineering, and AI-powered innovation. My work combines elegant design, reliable backend systems, and business-focused problem solving.</p>
-                    <div class="hero-actions">
-                        <a href="#projects" class="btn btn-primary" data-i18n="hero_projects">View Projects</a>
-                        <a href="#contact" class="btn btn-secondary" data-i18n="hero_contact">Let’s Connect</a>
-                        <a href="my-personal-cv/Ali_Abdalla_Software_Developer_Internship_CV%20(2).docx" class="btn btn-secondary" download="Ali_Abdalla_Ismail_CV.docx" data-i18n="hero_cv">Download CV</a>
-                    </div>
-                    <div class="hero-stats">
-                        <div>
-                            <strong class="counter" data-target="6">0</strong>
-                            <span data-i18n="hero_stat_1">Core Expertise Areas</span>
-                        </div>
-                        <div>
-                            <strong class="counter" data-target="100">0</strong>
-                            <span data-i18n="hero_stat_2">Growth Mindset</span>
-                        </div>
-                        <div>
-                            <strong class="counter" data-target="24">0</strong>
-                            <span data-i18n="hero_stat_3">Hours of Focus Daily</span>
-                        </div>
-                    </div>
+                    <p class="cover-edition">Rwanda <span>·</span> Available for remote opportunities</p>
                 </div>
-                <div class="hero-visual reveal">
-                    <div class="profile-frame">
-                        <img src="alzaimali.png" alt="Ali Abdalla portrait" class="profile-image">
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="about" class="section about-section">
-            <div class="container about-grid">
-                <div class="about-card reveal">
-                    <h2 data-i18n="about_title">Professional Summary</h2>
-                    <p data-i18n="about_p1">Motivated and results-driven Full-Stack Software Developer with strong knowledge of modern web development, backend systems, databases, and Generative AI. I am passionate about building scalable, user-friendly applications while applying solid problem-solving and analytical thinking.</p>
-                    <p data-i18n="about_p2">Combining technical expertise with business management and leadership insight, I bring both creativity and strategic thinking to every digital product I build.</p>
-                    <div class="tag-list">
-                        <span data-i18n="tag_fullstack">Full-Stack Development</span>
-                        <span data-i18n="tag_ai">Generative AI</span>
-                        <span data-i18n="tag_leadership">Leadership</span>
-                        <span data-i18n="tag_strategy">Business Strategy</span>
-                    </div>
-                </div>
-                <div class="about-card reveal">
-                    <h3 data-i18n="contact_details_title">Contact Details</h3>
-                    <ul class="contact-list">
-                        <li><i class="fas fa-envelope"></i><span>aliaabdalla09zx@gmail.com</span></li>
-                        <li><i class="fas fa-phone"></i><span>0737615279</span></li>
-                        <li><i class="fas fa-map-marker-alt"></i><span data-i18n="contact_location">Rwanda · Remote Opportunities</span></li>
-                    </ul>
-                    <div class="info-box">
-                        <h4 data-i18n="objective_title">Professional Objective</h4>
-                        <p data-i18n="objective_text">Seeking opportunities as a Full-Stack Developer where I can contribute strong technical skills, business knowledge, and AI expertise while continuing to grow as a software engineer and create impactful digital products.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="services" class="section services-section">
-            <div class="container">
-                <div class="section-heading reveal">
-                    <p class="eyebrow" data-i18n="services_eyebrow">What I Offer</p>
-                    <h2 data-i18n="services_title">Professional Services Built for Modern Business Needs</h2>
-                    <p data-i18n="services_desc">I combine technical execution with strategic insight to deliver solutions that are elegant, efficient, and built to last.</p>
-                </div>
-                <div class="services-grid">
-                    <article class="service-card reveal">
-                        <div class="icon-wrap"><i class="fas fa-laptop-code"></i></div>
-                        <h3 data-i18n="service_1_title">Custom Web Development</h3>
-                        <p data-i18n="service_1_desc">Responsive websites and web applications tailored to business goals, performance, and long-term scalability.</p>
-                    </article>
-                    <article class="service-card reveal">
-                        <div class="icon-wrap"><i class="fas fa-server"></i></div>
-                        <h3 data-i18n="service_2_title">API & Backend Systems</h3>
-                        <p data-i18n="service_2_desc">Secure REST APIs, authentication, databases, and robust server-side architecture for reliable platforms.</p>
-                    </article>
-                    <article class="service-card reveal">
-                        <div class="icon-wrap"><i class="fas fa-robot"></i></div>
-                        <h3 data-i18n="service_3_title">AI Solution Integration</h3>
-                        <p data-i18n="service_3_desc">Generative AI workflows, automation, prompt design, and intelligent features that elevate user experiences.</p>
-                    </article>
-                    <article class="service-card reveal">
-                        <div class="icon-wrap"><i class="fas fa-chart-pie"></i></div>
-                        <h3 data-i18n="service_4_title">Business & Strategy Support</h3>
-                        <p data-i18n="service_4_desc">Technical thinking aligned with leadership, planning, and project execution for smarter digital growth.</p>
-                    </article>
-                </div>
-            </div>
-        </section>
-
-        <section id="skills" class="section skills-section">
-            <div class="container">
-                <div class="section-heading reveal">
-                    <p class="eyebrow" data-i18n="skills_eyebrow">Core Expertise</p>
-                    <h2 data-i18n="skills_title">Skills Organized by Professional Focus Area</h2>
-                    <p data-i18n="skills_desc">Each skill category is presented as a dedicated section with modern styling and clear professional relevance.</p>
-                </div>
-
-                <div class="skill-tabs reveal" role="tablist" aria-label="Skill categories">
-                    <button class="skill-tab active" data-target="frontend" data-i18n="skill_frontend_tab">Frontend</button>
-                    <button class="skill-tab" data-target="backend" data-i18n="skill_backend_tab">Backend</button>
-                    <button class="skill-tab" data-target="ai" data-i18n="skill_ai_tab">AI</button>
-                    <button class="skill-tab" data-target="business" data-i18n="skill_business_tab">Business</button>
-                    <button class="skill-tab" data-target="office" data-i18n="skill_office_tab">Office</button>
-                    <button class="skill-tab" data-target="languages" data-i18n="skill_languages_tab">Languages</button>
-                </div>
-
-                <div class="skill-panels">
-                    <div class="skill-panel active" id="frontend">
-                        <div class="skill-card reveal">
-                            <div class="skill-visual skill-visual-frontend" aria-hidden="true"></div>
-                            <div>
-                                <h3 data-i18n="skill_frontend_title">Frontend Development</h3>
-                                <p data-i18n="skill_frontend_desc">Crafting polished user interfaces with HTML5, CSS3, JavaScript, React, and Tailwind CSS for responsive and modern experiences.</p>
-                                <ul>
-                                    <li>HTML5</li>
-                                    <li>CSS3</li>
-                                    <li>JavaScript ES6+</li>
-                                    <li>React</li>
-                                    <li>Tailwind CSS</li>
-                                    <li data-i18n="skill_frontend_item">Responsive Design</li>
-                                </ul>
+                <div class="cover-art" role="img" aria-label="Three-dimensional portfolio book cover titled Building with Purpose, by Ali Abdalla Ismail Abdalla">
+                    <div class="book-shadow" aria-hidden="true"></div>
+                    <div class="book-object" aria-hidden="true">
+                        <div class="book-spine"><span>ALI ABDALLA · PORTFOLIO</span></div>
+                        <div class="book-pages"></div>
+                        <div class="book-cover-face">
+                            <span class="book-cover-monogram">AA</span>
+                            <span class="book-cover-series">FULL-STACK SOFTWARE DEVELOPMENT</span>
+                            <span class="book-cover-dots" aria-hidden="true"></span>
+                            <div class="book-title-band">
+                                <p>A PROFESSIONAL PORTFOLIO</p>
+                                <h2>Building with<br><strong>purpose</strong></h2>
                             </div>
-                        </div>
-                    </div>
-
-                    <div class="skill-panel" id="backend">
-                        <div class="skill-card reveal">
-                            <div class="skill-visual skill-visual-backend" aria-hidden="true"></div>
-                            <div>
-                                <h3 data-i18n="skill_backend_title">Backend Development</h3>
-                                <p data-i18n="skill_backend_desc">Building secure and scalable server-side logic with Node.js, Express, REST APIs, and authentication.</p>
-                                <ul>
-                                    <li>Node.js</li>
-                                    <li>Express.js</li>
-                                    <li>REST APIs</li>
-                                    <li>JWT Authentication</li>
-                                    <li>API Integration</li>
-                                    <li>Database Design</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="skill-panel" id="ai">
-                        <div class="skill-card reveal">
-                            <div class="skill-visual skill-visual-ai" aria-hidden="true"></div>
-                            <div>
-                                <h3 data-i18n="skill_ai_title">Artificial Intelligence</h3>
-                                <p data-i18n="skill_ai_desc">Integrating Generative AI workflows into products with prompt engineering, automation, and intelligent features.</p>
-                                <ul>
-                                    <li data-i18n="skill_ai_item_1">Generative AI</li>
-                                    <li data-i18n="skill_ai_item_2">Prompt Engineering</li>
-                                    <li data-i18n="skill_ai_item_3">AI Workflow Integration</li>
-                                    <li data-i18n="skill_ai_item_4">AI-Assisted Development</li>
-                                    <li data-i18n="skill_ai_item_5">Automation</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="skill-panel" id="business">
-                        <div class="skill-card reveal">
-                            <div class="skill-visual skill-visual-business" aria-hidden="true"></div>
-                            <div>
-                                <h3 data-i18n="skill_business_title">Business & Leadership</h3>
-                                <p data-i18n="skill_business_desc">Combining technical execution with management insight, strategy, teamwork, and decision-making.</p>
-                                <ul>
-                                    <li data-i18n="skill_business_item_1">Business Management</li>
-                                    <li data-i18n="skill_business_item_2">Leadership</li>
-                                    <li data-i18n="skill_business_item_3">Strategic Planning</li>
-                                    <li data-i18n="skill_business_item_4">Project Management</li>
-                                    <li data-i18n="skill_business_item_5">Team Collaboration</li>
-                                    <li data-i18n="skill_business_item_6">Communication</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="skill-panel" id="office">
-                        <div class="skill-card reveal">
-                            <div class="skill-visual skill-visual-office" aria-hidden="true"></div>
-                            <div>
-                                <h3 data-i18n="skill_office_title">Microsoft Office</h3>
-                                <p data-i18n="skill_office_desc">Professional productivity and documentation support through Microsoft Excel and Microsoft Word.</p>
-                                <ul>
-                                    <li data-i18n="skill_office_item_1">Microsoft Excel</li>
-                                    <li data-i18n="skill_office_item_2">Microsoft Word</li>
-                                    <li data-i18n="skill_office_item_3">Data Organization</li>
-                                    <li data-i18n="skill_office_item_4">Reporting</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="skill-panel" id="languages">
-                        <div class="skill-card reveal">
-                            <div class="skill-visual skill-visual-languages" aria-hidden="true"></div>
-                            <div>
-                                <h3 data-i18n="skill_languages_title">Languages</h3>
-                                <p data-i18n="skill_languages_desc">Effective communication across languages for global collaboration and professional interaction.</p>
-                                <ul>
-                                    <li data-i18n="skill_languages_item_1">Arabic — Native</li>
-                                    <li data-i18n="skill_languages_item_2">English — Fluent</li>
-                                    <li data-i18n="skill_languages_item_3">French — Intermediate</li>
-                                </ul>
-                            </div>
+                            <span class="book-cover-author">ALI ABDALLA<br>ISMAIL ABDALLA</span>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section id="experience" class="section experience-section">
-            <div class="container experience-layout">
-                <div class="experience-visual reveal">
-                    <div class="experience-visual-card">
-                        <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1200&q=80" alt="Team mentoring and professional growth in business and technology">
-                        <div class="experience-overlay">
-                            <span class="experience-badge" data-i18n="experience_badge">Growth Journey</span>
-                            <h3 data-i18n="experience_title">Learning by building, leading, and adapting</h3>
-                            <p data-i18n="experience_text">Every milestone shaped a stronger foundation in technology, communication, and business impact.</p>
-                        </div>
-                    </div>
-                </div>
+        <section class="reader-shell" id="bookContent" aria-label="Interactive portfolio book" tabindex="-1" hidden>
+            <div class="reader-topline">
+                <button class="back-cover" id="backToCover" type="button"><i class="fas fa-arrow-left" aria-hidden="true"></i> Cover</button>
+                <span class="reader-title">ALI ABDALLA <span>·</span> THE DEVELOPER'S BOOK</span>
+                <span class="reader-sync" id="portfolioSyncStatus" role="status" aria-live="polite">Connecting to dashboard…</span>
+                <span class="page-indicator" id="pageIndicator" aria-live="polite">Pages 01–02 / 14</span>
+            </div>
 
-                <div class="experience-content reveal">
-                    <div class="section-heading">
-                        <p class="eyebrow" data-i18n="experience_eyebrow">Experience & Growth</p>
-                        <h2 data-i18n="experience_h2">A Strong Foundation in Development, Leadership, and Continuous Learning</h2>
-                        <p class="section-intro" data-i18n="experience_intro">My journey combines technical depth, leadership growth, and practical problem-solving to create meaningful digital experiences.</p>
-                    </div>
-
-                    <div class="experience-panel">
-                        <div class="timeline" role="list">
-                            <button class="timeline-item active" type="button" data-year="2025" data-title="Leadership & Business Growth" data-description="Strengthened leadership, teamwork, planning, and strategic thinking to connect technology with measurable business value." data-tags="Leadership, Planning, Strategy">
-                                <span class="timeline-item-text">
-                                    <strong data-i18n="timeline_2025_title">Leadership & Business Growth</strong>
-                                    <small data-i18n="timeline_2025_small">Turning ideas into impact</small>
-                                </span>
-                                <span class="timeline-year">2025</span>
-                            </button>
-                            <button class="timeline-item" type="button" data-year="2024" data-title="Full-Stack Development" data-description="Developed hands-on expertise in front-end, back-end, databases, deployment, and building polished digital products end to end." data-tags="Frontend, Backend, Deployment">
-                                <span class="timeline-item-text">
-                                    <strong data-i18n="timeline_2024_title">Full-Stack Development</strong>
-                                    <small data-i18n="timeline_2024_small">Building modern web experiences</small>
-                                </span>
-                                <span class="timeline-year">2024</span>
-                            </button>
-                            <button class="timeline-item" type="button" data-year="2022" data-title="Generative AI Exploration" data-description="Explored modern AI workflows, prompt design, automation, and creative problem-solving to expand my technical toolbox." data-tags="AI Tools, Automation, Innovation">
-                                <span class="timeline-item-text">
-                                    <strong data-i18n="timeline_2022_title">Generative AI Exploration</strong>
-                                    <small data-i18n="timeline_2022_small">Practical learning and experimentation</small>
-                                </span>
-                                <span class="timeline-year">2022</span>
-                            </button>
-                            <button class="timeline-item" type="button" data-year="2018" data-title="Academic Foundation" data-description="Built a disciplined and analytical base through education, communication, and strong study habits that shaped my professional mindset." data-tags="Communication, Discipline, Analytical Thinking">
-                                <span class="timeline-item-text">
-                                    <strong data-i18n="timeline_2018_title">Academic Foundation</strong>
-                                    <small data-i18n="timeline_2018_small">School years and early growth</small>
-                                </span>
-                                <span class="timeline-year">2018</span>
-                            </button>
-                        </div>
-
-                        <div class="timeline-detail" id="timelineDetail">
-                            <p class="detail-label" data-i18n="timeline_label">Current Highlight</p>
-                            <h3 id="detailTitle" data-i18n="timeline_default_title">Academic Foundation</h3>
-                            <p id="detailText" data-i18n="timeline_default_text">Built a disciplined and analytical base through education, communication, and strong study habits that shaped my professional mindset.</p>
-                            <div class="detail-tags" id="detailTags">
-                                <span data-i18n="timeline_tag_1">Communication</span>
-                                <span data-i18n="timeline_tag_2">Discipline</span>
-                                <span data-i18n="timeline_tag_3">Analytical Thinking</span>
+            <div class="book-stage">
+                <div class="book-spread" id="bookSpread" aria-live="polite">
+                    <article class="reader-page" id="title-page" aria-labelledby="title-heading">
+                        <div class="page-content title-leaf">
+                            <p class="page-kicker">A DIGITAL PROFESSIONAL BOOK</p>
+                            <h2 id="title-heading">Code with purpose.<br><em>Build for people.</em></h2>
+                            <p class="title-intro" data-i18n="hero_text">I build modern, scalable digital experiences with thoughtful strategy, strong engineering, and AI-powered innovation. My work combines elegant design, reliable backend systems, and business-focused problem solving.</p>
+                            <div class="title-byline">
+                                <img src="alzaimali.png" alt="Portrait of Ali Abdalla Ismail Abdalla">
+                                <div><strong>Ali Abdalla Ismail Abdalla</strong><span>Full-Stack Software Developer · Generative AI Enthusiast · Business Leadership</span></div>
                             </div>
                         </div>
-                    </div>
+                        <span class="printed-page-number">01</span>
+                    </article>
+
+                    <article class="reader-page" id="contents" aria-labelledby="contents-heading">
+                        <div class="page-content">
+                            <p class="page-kicker">A CLEAR PATH THROUGH THE WORK</p>
+                            <h2 class="page-heading" id="contents-heading">Contents</h2>
+                            <p class="page-deck">Seven chapters on the ideas, skills, projects, and direction behind my work.</p>
+                            <nav class="contents-list" aria-label="Table of contents">
+                                <a href="#about" data-book-page="2"><span>01</span><strong>About the Author<small>Background, mission, approach</small></strong><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                                <a href="#skills" data-book-page="4"><span>02</span><strong>Technical Expertise<small>Languages, tools, capabilities</small></strong><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                                <a href="#experience" data-book-page="5"><span>03</span><strong>Professional Experience<small>Development milestones</small></strong><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                                <a href="#project-prayer" data-book-page="6"><span>04</span><strong>Featured Projects<small>Three selected products</small></strong><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                                <a href="#education" data-book-page="9"><span>05</span><strong>Education & Certifications<small>Academic foundation and training</small></strong><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                                <a href="#achievements" data-book-page="10"><span>06</span><strong>Achievements & More<small>Languages and additional context</small></strong><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                                <a href="#contact" data-book-page="11"><span>07</span><strong>Contact & Collaboration<small>Start a conversation</small></strong><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                            </nav>
+                        </div>
+                        <span class="printed-page-number">02</span>
+                    </article>
+
+                    <article class="reader-page" id="about" aria-labelledby="about-heading">
+                        <div class="page-content">
+                            <p class="chapter-label">CHAPTER 01 <span>—</span> THE AUTHOR</p>
+                            <h2 class="page-heading about-animated-heading" id="about-heading" aria-label="About the Author">About the Author</h2>
+                            <div class="about-focus">
+                                <img src="alzaimali.png" alt="Portrait of Ali Abdalla Ismail Abdalla" loading="lazy">
+                                <div class="about-focus-copy">
+                                    <span class="about-focus-label">PROFESSIONAL FOCUS</span>
+                                    <p class="about-focus-line"><span id="aboutAnimatedText" aria-hidden="true">Full-Stack Software Developer</span><span class="type-cursor" aria-hidden="true"></span></p>
+                                </div>
+                                <p class="visually-hidden">Full-Stack Software Developer. Generative AI Enthusiast. Business Leadership. Engineering Mindset.</p>
+                            </div>
+                            <div class="about-focus-tags" aria-hidden="true"><span>Full-Stack</span><span>Generative AI</span><span>Business Leadership</span><span>Engineering Mindset</span></div>
+                            <p class="about-copy" data-i18n="about_p1">Motivated and results-driven Full-Stack Software Developer with strong knowledge of modern web development, backend systems, databases, and Generative AI. I am passionate about building scalable, user-friendly applications while applying solid problem-solving and analytical thinking.</p>
+                            <p class="about-copy" data-i18n="about_p2">Combining technical expertise with business management and leadership insight, I bring both creativity and strategic thinking to every digital product I build.</p>
+                        </div>
+                        <span class="printed-page-number">03</span>
+                    </article>
+
+                    <article class="reader-page" id="author-mission" aria-labelledby="mission-heading">
+                        <div class="page-content">
+                            <p class="chapter-label">CHAPTER 01 <span>—</span> MISSION & APPROACH</p>
+                            <h2 class="page-heading" id="mission-heading">Mission & Approach</h2>
+                            <div class="mission-card"><span>MY PROFESSIONAL OBJECTIVE</span><p data-i18n="objective_text">Seeking opportunities as a Full-Stack Developer where I can contribute strong technical skills, business knowledge, and AI expertise while continuing to grow as a software engineer and create impactful digital products.</p></div>
+                            <blockquote data-i18n="quote_text">“I believe every digital product should be powerful, purposeful, and prepared for growth.”</blockquote>
+                            <div class="author-values">
+                                <span><b>01</b> Engineering mindset</span>
+                                <span><b>02</b> Product perspective</span>
+                                <span><b>03</b> Curiosity & initiative</span>
+                            </div>
+                        </div>
+                        <span class="printed-page-number">04</span>
+                    </article>
+
+                    <article class="reader-page" id="services" aria-labelledby="services-heading">
+                        <div class="page-content">
+                            <p class="chapter-label">CHAPTER 01 <span>—</span> WHAT I OFFER</p>
+                            <h2 class="page-heading" id="services-heading" data-i18n="services_title">Professional Services Built for Modern Business Needs</h2>
+                            <p class="page-deck" data-i18n="services_desc">I combine technical execution with strategic insight to deliver solutions that are elegant, efficient, and built to last.</p>
+                            <div class="service-list">
+                                <article><i class="fas fa-laptop-code" aria-hidden="true"></i><div><h3 data-i18n="service_1_title">Custom Web Development</h3><p data-i18n="service_1_desc">Responsive websites and web applications tailored to business goals, performance, and long-term scalability.</p></div></article>
+                                <article><i class="fas fa-server" aria-hidden="true"></i><div><h3 data-i18n="service_2_title">API & Backend Systems</h3><p data-i18n="service_2_desc">Secure REST APIs, authentication, databases, and robust server-side architecture for reliable platforms.</p></div></article>
+                                <article><i class="fas fa-robot" aria-hidden="true"></i><div><h3 data-i18n="service_3_title">AI Solution Integration</h3><p data-i18n="service_3_desc">Generative AI workflows, automation, prompt design, and intelligent features that elevate user experiences.</p></div></article>
+                                <article><i class="fas fa-chart-pie" aria-hidden="true"></i><div><h3 data-i18n="service_4_title">Business & Strategy Support</h3><p data-i18n="service_4_desc">Technical thinking aligned with leadership, planning, and project execution for smarter digital growth.</p></div></article>
+                            </div>
+                        </div>
+                        <span class="printed-page-number">04</span>
+                    </article>
+
+                    <article class="reader-page" id="skills" aria-labelledby="skills-heading">
+                        <div class="page-content">
+                            <p class="chapter-label">CHAPTER 02 <span>—</span> THE TOOLKIT</p>
+                            <h2 class="page-heading" id="skills-heading">Technical Expertise</h2>
+                            <p class="page-deck">Skills are listed without proficiency ratings or unprovided certifications.</p>
+                            <div class="skill-groups">
+                                <section class="skill-mini" data-skill-category="frontend"><h3 data-i18n="skill_frontend_title">Frontend Development</h3><p data-i18n="skill_frontend_desc">Crafting polished, responsive user interfaces with modern web technologies.</p><div class="skill-chips"><span>HTML5</span><span>CSS3</span><span>JavaScript ES6+</span><span>React</span><span>Tailwind CSS</span><span data-i18n="skill_frontend_item">Responsive design</span></div></section>
+                                <section class="skill-mini" data-skill-category="backend"><h3 data-i18n="skill_backend_title">Backend Development</h3><p data-i18n="skill_backend_desc">Server-side systems, APIs, and authentication.</p><div class="skill-chips"><span>Node.js</span><span>Express.js</span><span>REST APIs</span><span>JWT</span><span>API integration</span><span>Database design</span></div></section>
+                            </div>
+                        </div>
+                        <span class="printed-page-number">06</span>
+                    </article>
+
+                    <article class="reader-page" id="other-skills" aria-labelledby="other-skills-heading">
+                        <div class="page-content">
+                            <p class="chapter-label">CHAPTER 02 <span>—</span> BUSINESS & SUPPORTING SKILLS</p>
+                            <h2 class="page-heading" id="other-skills-heading">AI, Business & Supporting Skills</h2>
+                            <p class="page-deck">Additional technologies, professional strengths, and tools.</p>
+                            <div class="skill-groups">
+                                <section class="skill-mini skill-mini-wide" data-skill-category="AI"><h3 data-i18n="skill_ai_title">Artificial Intelligence</h3><p data-i18n="skill_ai_desc">Generative AI workflows and intelligent features.</p><div class="skill-chips"><span data-i18n="skill_ai_item_1">Generative AI</span><span data-i18n="skill_ai_item_2">Prompt engineering</span><span data-i18n="skill_ai_item_3">Workflow integration</span><span data-i18n="skill_ai_item_4">AI-assisted development</span><span data-i18n="skill_ai_item_5">Automation</span></div></section>
+                                <section class="skill-mini skill-mini-wide" data-skill-category="business"><h3 data-i18n="skill_business_title">Business & Leadership</h3><p data-i18n="skill_business_desc">Management insight and strategic collaboration.</p><div class="skill-chips"><span data-i18n="skill_business_item_1">Business management</span><span data-i18n="skill_business_item_2">Leadership</span><span data-i18n="skill_business_item_3">Strategic planning</span><span data-i18n="skill_business_item_4">Project management</span><span data-i18n="skill_business_item_5">Teamwork</span><span data-i18n="skill_business_item_6">Communication</span></div></section>
+                                <section class="skill-mini skill-mini-wide" data-skill-category="tools"><h3 data-i18n="skill_office_title">Microsoft Office</h3><div class="skill-chips"><span data-i18n="skill_office_item_1">Excel</span><span data-i18n="skill_office_item_2">Word</span><span data-i18n="skill_office_item_3">Data organization</span><span data-i18n="skill_office_item_4">Reporting</span></div></section>
+                            </div>
+                        </div>
+                        <span class="printed-page-number">07</span>
+                    </article>
+
+                    <article class="reader-page" id="experience" aria-labelledby="experience-heading">
+                        <div class="page-content">
+                            <p class="chapter-label">CHAPTER 03 <span>—</span> THE JOURNEY</p>
+                            <h2 class="page-heading" id="experience-heading">Professional Experience</h2>
+                            <p class="page-deck" data-i18n="experience_intro">My journey combines technical depth, leadership growth, and practical problem-solving to create meaningful digital experiences.</p>
+                            <div class="milestone-list">
+                                <article><time>2025</time><div><h3 data-i18n="timeline_2025_title">Leadership & Business Growth</h3><p>Strengthened leadership, teamwork, planning, and strategic thinking to connect technology with measurable business value.</p></div></article>
+                                <article><time>2024</time><div><h3 data-i18n="timeline_2024_title">Full-Stack Development</h3><p>Developed hands-on expertise in front-end, back-end, databases, deployment, and building polished digital products end to end.</p></div></article>
+                                <article><time>2022</time><div><h3 data-i18n="timeline_2022_title">Generative AI Exploration</h3><p>Explored modern AI workflows, prompt design, automation, and creative problem-solving to expand my technical toolbox.</p></div></article>
+                                <article><time>2018</time><div><h3 data-i18n="timeline_2018_title">Academic Foundation</h3><p>Built a disciplined and analytical base through education, communication, and strong study habits.</p></div></article>
+                            </div>
+                            <p class="page-note">The source portfolio lists dated milestones, not employer, internship, freelance, or role details.</p>
+                        </div>
+                        <span class="printed-page-number">06</span>
+                    </article>
+
+                    <article class="reader-page project-page" id="project-prayer" aria-labelledby="prayer-heading">
+                        <div class="page-content">
+                            <p class="chapter-label">CHAPTER 04 <span>—</span> PROJECT 01</p>
+                            <h2 class="page-heading" id="prayer-heading" data-i18n="project_1_title">Prayer Timings App</h2>
+                            <img class="project-preview" src="dashboard-preview.svg" alt="Illustrative project preview artwork, not a product screenshot" loading="lazy">
+                            <p class="project-summary" data-i18n="project_1_desc">A modern React-based prayer timing application with a clean interface and practical user experience.</p>
+                            <dl class="project-facts"><div><dt>TECHNOLOGY</dt><dd>React</dd></div><div><dt>FOCUS</dt><dd>Prayer timing information and a practical interface</dd></div><div><dt>MY ROLE / FEATURES</dt><dd>Specific contribution and feature list not provided</dd></div></dl>
+                            <div class="project-actions"><a href="https://prayers-timings-react-bay.vercel.app/" target="_blank" rel="noopener noreferrer" class="text-link">Open live demo <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a><span>Repository URL not listed</span></div>
+                        </div>
+                        <span class="printed-page-number">07</span>
+                    </article>
+
+                    <article class="reader-page project-page" id="project-commerce" aria-labelledby="commerce-heading">
+                        <div class="page-content">
+                            <p class="chapter-label">CHAPTER 04 <span>—</span> PROJECT 02</p>
+                            <h2 class="page-heading" id="commerce-heading" data-i18n="project_2_title">E-Commerce Website</h2>
+                            <img class="project-preview" src="dashboard-preview.svg" alt="Illustrative project preview artwork, not a product screenshot" loading="lazy">
+                            <p class="project-summary" data-i18n="project_2_desc">A polished ecommerce experience designed for product presentation, user interaction, and modern online shopping flow.</p>
+                            <dl class="project-facts"><div><dt>TECHNOLOGY</dt><dd>Not specified in source portfolio</dd></div><div><dt>FOCUS</dt><dd>Product presentation and online shopping flow</dd></div><div><dt>MY ROLE / FEATURES</dt><dd>Specific contribution and feature list not provided</dd></div></dl>
+                            <div class="project-actions"><a href="https://ecommerce-website-xqci.vercel.app/" target="_blank" rel="noopener noreferrer" class="text-link">Open live demo <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a><span>Repository URL not listed</span></div>
+                        </div>
+                        <span class="printed-page-number">08</span>
+                    </article>
+
+                    <article class="reader-page project-page" id="project-admin" aria-labelledby="admin-heading">
+                        <div class="page-content">
+                            <p class="chapter-label">CHAPTER 04 <span>—</span> PROJECT 03</p>
+                            <h2 class="page-heading" id="admin-heading" data-i18n="project_3_title">React Admin Dashboard</h2>
+                            <img class="project-preview project-preview-local" src="dashboard-preview.svg" alt="Illustrative dashboard preview artwork" loading="lazy">
+                            <p class="project-summary" data-i18n="project_3_desc">A professional dashboard project featuring organized sections, modern UI patterns, and a strong administrative experience.</p>
+                            <dl class="project-facts"><div><dt>TECHNOLOGY</dt><dd>React</dd></div><div><dt>FOCUS</dt><dd>Organized sections and administrative experience</dd></div><div><dt>MY ROLE / FEATURES</dt><dd>Specific contribution and feature list not provided</dd></div></dl>
+                            <div class="project-actions"><a href="https://react-admin-dashboard-tau-flax.vercel.app/" target="_blank" rel="noopener noreferrer" class="text-link">Open live demo <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a><span>Repository URL not listed</span></div>
+                        </div>
+                        <span class="printed-page-number">09</span>
+                    </article>
+
+                    <article class="reader-page" id="education" aria-labelledby="education-heading">
+                        <div class="page-content">
+                            <p class="chapter-label">CHAPTER 05 <span>—</span> LEARNING</p>
+                            <h2 class="page-heading" id="education-heading">Education & Certifications</h2>
+                            <div class="education-entry"><time>2018</time><div><h3>Academic Foundation</h3><p>Built a disciplined and analytical foundation through education, communication, and strong study habits.</p></div></div>
+                            <div class="education-block"><i class="fas fa-graduation-cap" aria-hidden="true"></i><div><h3>Academic background</h3><p>The portfolio references an academic foundation in 2018, but does not name an institution, degree, or qualification.</p></div></div>
+                            <div class="education-block"><i class="fas fa-certificate" aria-hidden="true"></i><div><h3>Certifications & training</h3><p>No professional certifications, courses, or training programs were listed in the supplied portfolio.</p></div></div>
+                        </div>
+                        <span class="printed-page-number">10</span>
+                    </article>
+
+                    <article class="reader-page" id="achievements" aria-labelledby="achievements-heading">
+                        <div class="page-content">
+                            <p class="chapter-label">CHAPTER 06 <span>—</span> BEYOND THE CODE</p>
+                            <h2 class="page-heading" id="achievements-heading">Achievements & More</h2>
+                            <p class="page-deck">Curiosity, clear communication, and connecting technology to people and organizations.</p>
+                            <div class="strength-list"><p><b>01</b><span><strong>Technical exploration</strong>Generative AI, prompt design, workflow integration, and automation.</span></p><p><b>02</b><span><strong>Business & leadership</strong>Management, teamwork, strategic planning, project management, and communication.</span></p></div>
+                            <h3 class="language-heading">Languages</h3>
+                            <ul class="language-list"><li>Arabic <span>Native</span></li><li>English <span>Fluent</span></li><li>French <span>Intermediate</span></li></ul>
+                            <p class="page-note">No awards, hackathons, open-source contributions, or volunteering entries were listed in the source portfolio.</p>
+                        </div>
+                        <span class="printed-page-number">11</span>
+                    </article>
+
+                    <article class="reader-page contact-page" id="contact" aria-labelledby="contact-heading">
+                        <div class="page-content">
+                            <p class="chapter-label">CHAPTER 07 <span>—</span> THE NEXT PAGE</p>
+                            <h2 class="page-heading" id="contact-heading">Contact & Collaboration</h2>
+                            <p class="contact-intro" data-i18n="contact_h2">Open to opportunities in software development, AI integration, and digital product innovation.</p>
+                            <p class="contact-copy" data-i18n="contact_p">I am seeking opportunities as a Full-Stack Developer where I can contribute technical strength, business understanding, and AI expertise while continuing to grow as an engineer.</p>
+                            <div class="contact-details">
+                                <a href="mailto:aliabdalla09zx@gmail.com"><i class="fas fa-envelope" aria-hidden="true"></i> aliabdalla09zx@gmail.com</a>
+                                <a href="tel:+250737615279"><i class="fas fa-phone" aria-hidden="true"></i> +250 737 615 279</a>
+                                <p><i class="fas fa-location-dot" aria-hidden="true"></i> Rwanda · Remote opportunities</p>
+                            </div>
+                            <p class="page-note">LinkedIn and GitHub profile URLs were not included in the source portfolio.</p>
+                            <form class="contact-form" id="contactForm" action="/api/messages" method="post">
+                                <h3 data-i18n="contact_form_title">Send a Message</h3>
+                                <label><span data-i18n="contact_name">Name</span><input type="text" name="name" autocomplete="name" required></label>
+                                <label><span data-i18n="contact_email">Email</span><input type="email" name="email" autocomplete="email" required></label>
+                                <label><span data-i18n="contact_message">Message</span><textarea name="message" rows="2" required></textarea></label>
+                                <button class="button button-dark" type="submit" data-i18n="contact_submit">Submit</button>
+                                <p class="form-message" id="formMessage" aria-live="polite"></p>
+                            </form>
+                            <p class="closing-line">Thank you for reading.</p>
+                        </div>
+                        <span class="printed-page-number">12</span>
+                    </article>
                 </div>
             </div>
-        </section>
 
-        <section id="projects" class="section projects-section">
-            <div class="container">
-                <div class="section-heading reveal">
-                    <p class="eyebrow" data-i18n="projects_eyebrow">Selected Work</p>
-                    <h2 data-i18n="projects_title">Projects That Blend Technology, Design, and Strategy</h2>
-                </div>
-                <div class="projects-grid">
-                    <article class="project-card reveal">
-                        <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80" alt="Time and clock concept for the Prayer Timings App">
-                        <div class="project-content">
-                            <h3 data-i18n="project_1_title">Prayer Timings App</h3>
-                            <p data-i18n="project_1_desc">A modern React-based prayer timing application with a clean interface and practical user experience.</p>
-                            <a href="https://prayers-timings-react-bay.vercel.app/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary project-link" data-i18n="project_view_demo">View Demo</a>
-                        </div>
-                    </article>
-                    <article class="project-card reveal">
-                        <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1200&q=80" alt="Modern e-commerce storefront and shopping platform">
-                        <div class="project-content">
-                            <h3 data-i18n="project_2_title">E-Commerce Website</h3>
-                            <p data-i18n="project_2_desc">A polished ecommerce experience designed for product presentation, user interaction, and modern online shopping flow.</p>
-                            <a href="https://ecommerce-website-xqci.vercel.app/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary project-link" data-i18n="project_view_demo">View Demo</a>
-                        </div>
-                    </article>
-                    <article class="project-card reveal">
-                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80" alt="Real admin dashboard analytics interface">
-                        <div class="project-content">
-                            <h3 data-i18n="project_3_title">React Admin Dashboard</h3>
-                            <p data-i18n="project_3_desc">A professional dashboard project featuring organized sections, modern UI patterns, and a strong administrative experience.</p>
-                            <a href="https://react-admin-dashboard-tau-flax.vercel.app/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary project-link" data-i18n="project_view_demo">View Demo</a>
-                        </div>
-                    </article>
-                </div>
-            </div>
-        </section>
-
-        <section class="section quote-section">
-            <div class="container reveal">
-                <div class="quote-card">
-                    <p data-i18n="quote_text">“I believe every digital product should be powerful, purposeful, and prepared for growth.”</p>
-                </div>
-            </div>
-        </section>
-
-        <section id="contact" class="section contact-section">
-            <div class="container contact-grid">
-                <div class="contact-card reveal">
-                    <p class="eyebrow" data-i18n="contact_eyebrow">Let’s Build Something Meaningful</p>
-                    <h2 data-i18n="contact_h2">Open to opportunities in software development, AI integration, and digital product innovation.</h2>
-                    <p data-i18n="contact_p">I am seeking opportunities as a Full-Stack Developer where I can contribute technical strength, business understanding, and AI expertise while continuing to grow as an engineer.</p>
-                    <div class="hero-actions">
-                        <a href="mailto:aliaabdalla09zx@gmail.com" class="btn btn-primary" data-i18n="contact_email_btn">Email Me</a>
-                        <a href="tel:+250737615279" class="btn btn-secondary" data-i18n="contact_call_btn">Call Now</a>
-                    </div>
-                </div>
-                <form class="contact-form reveal" id="contactForm" action="/api/messages" method="post">
-                    <h3 data-i18n="contact_form_title">Send a Message</h3>
-                    <label>
-                        <span data-i18n="contact_name">Name</span>
-                        <input type="text" name="name" required>
-                    </label>
-                    <label>
-                        <span data-i18n="contact_email">Email</span>
-                        <input type="email" name="email" required>
-                    </label>
-                    <label>
-                        <span data-i18n="contact_message">Message</span>
-                        <textarea name="message" rows="5" required></textarea>
-                    </label>
-                    <button type="submit" class="btn btn-primary" data-i18n="contact_submit">Submit</button>
-                    <p class="form-message" id="formMessage" aria-live="polite"></p>
-                </form>
+            <div class="reader-controls" aria-label="Book controls">
+                <button class="page-control" id="previousPage" type="button" aria-label="Previous page"><i class="fas fa-arrow-left" aria-hidden="true"></i><span>Previous</span></button>
+                <button class="contents-control" id="openContents" type="button"><i class="fas fa-list" aria-hidden="true"></i><span>Contents</span></button>
+                <div class="page-progress"><span id="pageProgress"></span></div>
+                <button class="page-control next-control" id="nextPage" type="button" aria-label="Next page"><span>Next</span><i class="fas fa-arrow-right" aria-hidden="true"></i></button>
             </div>
         </section>
     </main>
 
-    <footer class="footer">
-        <div class="container footer-inner">
-            <p data-i18n="footer_text">© <span id="year"></span> Ali Abdalla Ismail Abdalla. Crafted with precision and purpose.</p>
+    <button class="assistant-toggle" id="assistantToggle" type="button" aria-label="Open chat with Ali's AI assistant" aria-controls="assistantPanel" aria-expanded="false">
+        <i class="fas fa-comment-dots" aria-hidden="true"></i>
+        <span>Ask Ali's AI</span>
+    </button>
+    <section class="assistant-panel" id="assistantPanel" role="dialog" aria-labelledby="assistantTitle" aria-modal="false" hidden>
+        <header class="assistant-header">
+            <div class="assistant-avatar" aria-hidden="true"><img src="alzaimali.png" alt="" loading="lazy"></div>
+            <div class="assistant-heading">
+                <h2 id="assistantTitle">Ali's AI assistant</h2>
+                <span><i aria-hidden="true"></i> Here to help</span>
+            </div>
+            <div class="assistant-header-actions">
+                <button class="assistant-icon-button" id="assistantClear" type="button" aria-label="Clear conversation" title="Clear conversation"><i class="fas fa-trash-can" aria-hidden="true"></i></button>
+                <button class="assistant-icon-button" id="assistantClose" type="button" aria-label="Close assistant"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+            </div>
+        </header>
+        <div class="assistant-messages" id="assistantMessages" role="log" aria-live="polite" aria-relevant="additions text">
+            <div class="assistant-message assistant-message-bot">
+                <div class="assistant-bubble"><p>Hi! I'm Ali's AI assistant. How can I help you today?</p></div>
+                <time class="assistant-time"></time>
+            </div>
         </div>
-    </footer>
+        <div class="assistant-suggestions" id="assistantSuggestions" aria-label="Suggested questions">
+            <button type="button">Who is Ali?</button>
+            <button type="button">What are his technical skills?</button>
+            <button type="button">Show me his best projects.</button>
+            <button type="button">What services does he offer?</button>
+            <button type="button">Can he build a website for my business?</button>
+            <button type="button">Can you help me with programming?</button>
+        </div>
+        <a class="assistant-contact" href="#contact" data-book-page="11">Discuss a project with Ali <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+        <form class="assistant-composer" id="assistantForm">
+            <label class="visually-hidden" for="assistantInput">Ask a question</label>
+            <textarea id="assistantInput" name="message" rows="1" maxlength="2000" placeholder="Ask me anything…" required></textarea>
+            <button type="submit" id="assistantSend" aria-label="Send message"><i class="fas fa-arrow-up" aria-hidden="true"></i></button>
+        </form>
+        <p class="assistant-disclosure">Your messages go to OpenAI and stay in this browser session. Replies may be imperfect; don't share sensitive information.</p>
+    </section>
 
     <script src="script.js"></script>
+    <script src="pwa.js"></script>
 </body>
 </html>
