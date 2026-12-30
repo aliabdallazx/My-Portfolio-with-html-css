@@ -580,6 +580,7 @@ const notifyDashboardSync = (type = 'message:new') => {
 if (contactForm) {
     contactForm.addEventListener('submit', async (event) => {
         event.preventDefault();
+        formMessage.replaceChildren();
         const formData = new FormData(contactForm);
         const name = formData.get('name')?.toString().trim();
         const email = formData.get('email')?.toString().trim();
@@ -601,18 +602,16 @@ if (contactForm) {
                 body: JSON.stringify({ name, email, message })
             });
 
-            const text = await response.text();
-            let result = {};
-            if (text) {
-                try {
-                    result = JSON.parse(text);
-                } catch {
-                    result = { message: text };
-                }
-            }
+            const contentType = response.headers.get('content-type') || '';
+            const result = contentType.includes('application/json')
+                ? await response.json()
+                : {};
 
             if (!response.ok) {
                 throw new Error(result.message || response.statusText || 'Unable to send message right now.');
+            }
+            if (!contentType.includes('application/json')) {
+                throw new Error('The message service returned an unexpected response.');
             }
 
             formMessage.textContent = result.emailSent
@@ -623,10 +622,15 @@ if (contactForm) {
             notifyDashboardSync();
             trackVisitor('contact');
         } catch (error) {
-            formMessage.textContent = error instanceof TypeError
-                ? 'The message service is unreachable. Please try again later or email aliabdalla09zx@gmail.com directly.'
-                : error.message || 'Submission failed. Please try again.';
-            formMessage.style.color = '#fb7185';
+            console.warn('Contact form submission failed; offering an email draft.', error);
+            formMessage.append(document.createTextNode('The message could not be sent through the website. '));
+            const emailLink = document.createElement('a');
+            const subject = encodeURIComponent(`Portfolio message from ${name}`);
+            const body = encodeURIComponent(`${message}\n\nFrom: ${name}\nEmail: ${email}`);
+            emailLink.href = `mailto:aliabdalla09zx@gmail.com?subject=${subject}&body=${body}`;
+            emailLink.textContent = 'Open a prefilled email draft';
+            formMessage.append(emailLink, document.createTextNode(' and send it from your email app.'));
+            formMessage.style.color = 'var(--accent-dark)';
         } finally {
             const submitButton = contactForm.querySelector('button[type="submit"]');
             if (submitButton) submitButton.disabled = false;
@@ -1301,7 +1305,10 @@ async function streamAssistantReply(messages, onText) {
             console.warn('Assistant error response was not JSON', error);
         }
         const validationMessage = result.errors?.[0]?.msg;
-        const requestError = new Error(result.message || validationMessage || 'The assistant could not answer. Please try again.');
+        const unavailableMessage = [404, 405].includes(response.status)
+            ? "Live AI isn't connected to this website yet. Portfolio questions may still work; please contact Ali for other help."
+            : 'The assistant could not answer. Please try again.';
+        const requestError = new Error(result.message || validationMessage || unavailableMessage);
         requestError.status = response.status;
         throw requestError;
     }
