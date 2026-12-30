@@ -7,6 +7,8 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,6 +33,10 @@ public class MainActivity extends Activity {
     private View splashView;
     private TextView loadingStatus;
     private Button retryButton;
+    private ProgressBar loadingProgress;
+    private Handler mainHandler;
+    private Runnable loadTimeout;
+    private boolean mainFrameLoadFailed;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -58,7 +64,14 @@ public class MainActivity extends Activity {
         settings.setLoadsImagesAutomatically(true);
         settings.setAllowFileAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onProgressChanged(WebView view, int newProgress) {
+                if (newProgress == 100 && !mainFrameLoadFailed) {
+                    showPortfolioContent();
+                }
+            }
+        });
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -73,8 +86,12 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPageCommitVisible(WebView view, String url) {
-                view.setVisibility(View.VISIBLE);
-                splashView.setVisibility(View.GONE);
+                showPortfolioContent();
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                showPortfolioContent();
             }
 
             @Override
@@ -83,8 +100,17 @@ public class MainActivity extends Activity {
                     android.webkit.WebResourceRequest request,
                     android.webkit.WebResourceError error) {
                 if (request.isForMainFrame()) {
-                    loadingStatus.setText("Please check your connection and try again.");
-                    retryButton.setVisibility(View.VISIBLE);
+                    showLoadFailure("Please check your connection and try again.");
+                }
+            }
+
+            @Override
+            public void onReceivedHttpError(
+                    WebView view,
+                    android.webkit.WebResourceRequest request,
+                    android.webkit.WebResourceResponse errorResponse) {
+                if (request.isForMainFrame() && errorResponse.getStatusCode() >= 400) {
+                    showLoadFailure("The portfolio returned an error. Please try again shortly.");
                 }
             }
         });
@@ -95,7 +121,31 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
+        mainHandler = new Handler(Looper.getMainLooper());
+        loadTimeout = () -> {
+            if (webView.getVisibility() != View.VISIBLE && !mainFrameLoadFailed) {
+                showLoadFailure("The portfolio is taking longer than expected. Check your connection and try again.");
+            }
+        };
+        mainHandler.postDelayed(loadTimeout, 20000);
         webView.loadUrl(PORTFOLIO_URL);
+    }
+
+    private void showPortfolioContent() {
+        if (mainFrameLoadFailed) return;
+        mainHandler.removeCallbacks(loadTimeout);
+        webView.setVisibility(View.VISIBLE);
+        splashView.setVisibility(View.GONE);
+    }
+
+    private void showLoadFailure(String message) {
+        mainFrameLoadFailed = true;
+        webView.setVisibility(View.INVISIBLE);
+        splashView.setVisibility(View.VISIBLE);
+        mainHandler.removeCallbacks(loadTimeout);
+        loadingProgress.setVisibility(View.GONE);
+        loadingStatus.setText(message);
+        retryButton.setVisibility(View.VISIBLE);
     }
 
     private View createSplash() {
@@ -137,11 +187,11 @@ public class MainActivity extends Activity {
         subtitleParams.topMargin = 8;
         splash.addView(subtitle, subtitleParams);
 
-        ProgressBar progress = new ProgressBar(this);
-        progress.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(Color.rgb(199, 131, 96)));
+        loadingProgress = new ProgressBar(this);
+        loadingProgress.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(Color.rgb(199, 131, 96)));
         LinearLayout.LayoutParams progressParams = new LinearLayout.LayoutParams(36, 36);
         progressParams.topMargin = 36;
-        splash.addView(progress, progressParams);
+        splash.addView(loadingProgress, progressParams);
 
         loadingStatus = new TextView(this);
         loadingStatus.setText("Connecting securely…");
@@ -157,8 +207,12 @@ public class MainActivity extends Activity {
         retryButton.setText("Try again");
         retryButton.setVisibility(View.GONE);
         retryButton.setOnClickListener(view -> {
+            mainFrameLoadFailed = false;
             loadingStatus.setText("Connecting securely…");
+            loadingProgress.setVisibility(View.VISIBLE);
             retryButton.setVisibility(View.GONE);
+            mainHandler.removeCallbacks(loadTimeout);
+            mainHandler.postDelayed(loadTimeout, 20000);
             webView.reload();
         });
         LinearLayout.LayoutParams retryParams = new LinearLayout.LayoutParams(
